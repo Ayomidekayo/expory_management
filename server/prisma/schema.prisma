@@ -1743,3 +1743,17 @@ model TransporterPayment {
   @@index([transportItemId])
   @@index([paymentDate])
 }
+
+
+// enum TransportItemType {
+//   TRUCK
+//   CONTAINER
+// }
+
+
+
+
+// currency      Currency      @default(NGN)
+// paymentStatus PaymentStatus @default(UNPAID)
+
+// payments AgentTransitPayment[]
