@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 
 import { useAuthStore } from "../../store/auth.store";
+
 import QuotationNotificationCenter from "../../features/quotation-notifications/components/QuotationNotificationCenter";
+import { getLoginPathForRole } from "../../utils/auto-routes";
 
 
 interface Props {
@@ -297,8 +299,12 @@ export default function Topbar({ onMenuClick, mobileMenuOpen = false }: Props) {
   */
 
   function handleLogout() {
+    // Resolve the destination before logout clears the authenticated user.
+    const loginPath = getLoginPathForRole(user?.role);
+
     logout();
-    navigate("/login");
+    setOpen(false);
+    navigate(loginPath, { replace: true });
   }
 
   /*

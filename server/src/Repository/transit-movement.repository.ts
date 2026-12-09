@@ -266,51 +266,73 @@ private buildWhere(
      SHARED INCLUDE: DETAILS
   ========================================= */
 
-  private readonly detailsInclude = {
-    shipment: {
-      select: {
-        id: true,
-        shipmentNumber: true,
-        shipmentDate: true,
-        client: {
-          select: {
-            id: true,
-            companyName: true,
-          },
+
+/* =========================================
+   SHARED INCLUDE: DETAILS
+========================================= */
+
+private readonly detailsInclude = {
+  // Documents uploaded directly to Transit Movement.
+  documents: {
+    orderBy: {
+      uploadedAt: Prisma.SortOrder.desc,
+    },
+  },
+
+  // Shipment information and its related documents.
+  shipment: {
+    select: {
+      id: true,
+      shipmentNumber: true,
+      shipmentDate: true,
+
+      client: {
+        select: {
+          id: true,
+          companyName: true,
+        },
+      },
+
+      documents: {
+        orderBy: {
+          uploadedAt: Prisma.SortOrder.desc,
         },
       },
     },
+  },
 
-    items: {
-      orderBy: {
-        createdAt: Prisma.SortOrder.asc,
-      },
+  // Preserve existing items and their payment history.
+  items: {
+    orderBy: {
+      createdAt: Prisma.SortOrder.asc,
+    },
 
-      include: {
-        payments: {
-          orderBy: {
-            paymentDate: Prisma.SortOrder.desc,
-          },
+    include: {
+      payments: {
+        orderBy: {
+          paymentDate: Prisma.SortOrder.desc,
+        },
 
-          include: {
-            recordedBy: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-              },
+        include: {
+          recordedBy: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
             },
           },
         },
       },
     },
+  },
 
-    _count: {
-      select: {
-        items: true,
-      },
+  // Preserve item count.
+  _count: {
+    select: {
+      items: true,
     },
-  } satisfies Prisma.TransitMovementInclude;
+  },
+} satisfies Prisma.TransitMovementInclude;
 
   /* =========================================
      NORMALIZE ITEM DATA
@@ -442,25 +464,26 @@ async findAll(query: TransitMovementQuery) {
   // Build all database filters in one place.
   const where = this.buildWhere(query);
 
-  // Fetch records and total count using the same filters.
-  const [data, total] = await prisma.$transaction([
-    prisma.transitMovement.findMany({
-      where,
+  // These are independent read-only queries. Run them outside a
+  // transaction to avoid Prisma's default 5-second transaction timeout.
+  // Keep them sequential so a single PostgreSQL client is not asked to
+  // execute overlapping queries.
+  const data = await prisma.transitMovement.findMany({
+    where,
 
-      include: this.listInclude,
+    include: this.listInclude,
 
-      orderBy: {
-        [sortBy]: sortOrder,
-      },
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
 
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
+    skip: (page - 1) * limit,
+    take: limit,
+  });
 
-    prisma.transitMovement.count({
-      where,
-    }),
-  ]);
+  const total = await prisma.transitMovement.count({
+    where,
+  });
 
   return {
     data,

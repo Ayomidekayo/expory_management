@@ -39,6 +39,8 @@ import type {
   TransitMovementPaymentPayload,
 
 } from "../../types/transit-movement";
+import TransitMovementDocumentsCard from "../../components/transit-movement/TransitMovementDocumentsCard";
+
 
 const currencyFormatter = (amount: number, currency: string) =>
   new Intl.NumberFormat("en-NG", {
@@ -1077,6 +1079,8 @@ export default function TransitMovementDetailsPage() {
             </div>
           </div>
         )}
+
+        <TransitMovementDocumentsCard movement={movement} />
 
         {/* DELETE MOVEMENT CONFIRMATION */}
         {showDeleteConfirmation && (

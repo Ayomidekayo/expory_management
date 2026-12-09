@@ -1,340 +1,297 @@
-import axiosInstance from "../lib/axios";
+import api from "../lib/axios";
 
-/* =========================================
-   TYPES
-========================================= */
 
-export type GateType =
-  | "TERMINAL_GATE"
-  | "ECOWAS_GATE";
+export type GateType = "TERMINAL_GATE" | "ECOWAS_GATE";
+export type GateMovementStatus = "PENDING" | "CLEARED" | "CROSSED" | "CANCELLED";
 
-export type GateMovementStatus =
-  | "PENDING"
-  | "CLEARED"
-  | "CROSSED"
-  | "CANCELLED";
-
-/* =========================================
-   RELATED SHIPMENT
-========================================= */
-
-export interface GateMovementShipment {
+export interface GateMovementItem {
   id: string;
-
-  shipmentNumber: string;
-
-  shipmentDate: string;
-
-  status: string;
-
-  transportMode: string;
-
-  bookingNumber?: string | null;
-
-  shippingLine?: string | null;
-
-  vesselName?: string | null;
-
-  voyageNumber?: string | null;
-
-  client?: {
-    id: string;
-
-    companyName: string;
-  } | null;
-
-  exporter?: {
-    id: string;
-
-    name: string;
-  } | null;
-
-  consignee?: {
-    id: string;
-
-    name: string;
-  } | null;
-
-  allocation?: unknown;
-}
-
-/* =========================================
-   RELATED CONTAINER
-========================================= */
-
-export interface GateMovementContainer {
-  id: string;
-
+  gateMovementId?: string;
+  itemDate: string;
+  containerId?: string | null;
   containerNumber: string;
-
-  shipment?: GateMovementShipment | null;
+  yardStoreNumber?: string | null;
+  truckFrontPlate: string;
+  truckBackPlate: string;
+  gateType: GateType;
+  status: GateMovementStatus;
+  crossedAt?: string | null;
+  clearedAt?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  container?: {
+    id: string;
+    containerNumber: string;
+    containerSize?: string;
+    containerType?: string;
+    status?: string;
+    shippingLine?: string | null;
+    shipment?: {
+      id: string;
+      shipmentNumber: string;
+      shipmentDate?: string;
+      status?: string;
+      transportMode?: string;
+      bookingNumber?: string | null;
+      shippingLine?: string | null;
+      vesselName?: string | null;
+      voyageNumber?: string | null;
+      client?: { id: string; companyName: string } | null;
+      exporter?: { id: string; name: string } | null;
+      consignee?: { id: string; name: string } | null;
+    } | null;
+  } | null;
 }
-
-/* =========================================
-   GATE MOVEMENT
-========================================= */
 
 export interface GateMovement {
   id: string;
-
-  containerId?: string | null;
-
-  containerNumber: string;
-
-  yardStoreNumber?: string | null;
-
-  truckFrontPlate: string;
-
-  truckBackPlate: string;
-
-  gateType: GateType;
-
-  status: GateMovementStatus;
-
-  crossedAt?: string | null;
-
-  clearedAt?: string | null;
-
+  clientId?: string | null;
+  clientName: string;
+  gateDate: string;
   notes?: string | null;
-
   createdAt: string;
-
   updatedAt: string;
-
-  container?: GateMovementContainer | null;
+  client?: {
+    id: string;
+    companyName: string;
+    contactPerson?: string | null;
+    phone?: string | null;
+    email?: string | null;
+  } | null;
+  items?: GateMovementItem[];
+  _count?: { items: number };
+  documents?: Array<{
+    id: string;
+    fileName: string;
+    fileUrl: string;
+    type?: string | null;
+    uploadedAt?: string;
+  }>;
 }
-
-/* =========================================
-   CREATE
-========================================= */
 
 export interface CreateGateMovementDto {
-  containerId?: string;
-
-  containerNumber: string;
-
-  yardStoreNumber?: string;
-
-  truckFrontPlate: string;
-
-  truckBackPlate: string;
-
-  gateType: GateType;
-
-  status?: GateMovementStatus;
-
+  clientId?: string | null;
+  clientName: string;
+  gateDate: string;
   notes?: string;
 }
-
-/* =========================================
-   UPDATE
-========================================= */
 
 export interface UpdateGateMovementDto {
-  containerId?: string;
+  clientId?: string | null;
+  clientName?: string;
+  gateDate?: string;
+  notes?: string | null;
+}
 
-  /*
-   * Required by the backend.
-   * The edit page should normally keep this read-only
-   * when the gate movement is already attached to a container.
-   */
-  containerNumber: string;
-
+export interface CreateGateMovementItemDto {
+  itemDate: string;
+  containerId?: string | null;
+  containerNumber?: string;
   yardStoreNumber?: string;
-
   truckFrontPlate: string;
-
   truckBackPlate: string;
-
   gateType: GateType;
-
-  status: GateMovementStatus;
-
+  status?: GateMovementStatus;
   notes?: string;
 }
 
-/* =========================================
-   FILTERS
-========================================= */
+export type UpdateGateMovementItemDto = Partial<CreateGateMovementItemDto>;
+
+export interface UpdateGateMovementItemStatusDto {
+  status: GateMovementStatus;
+}
 
 export interface GateMovementFilters {
+  search?: string;
+  clientName?: string;
   gateType?: GateType;
-
   status?: GateMovementStatus;
-
   containerNumber?: string;
-
   yardStoreNumber?: string;
-
   shipmentId?: string;
-
   shipmentNumber?: string;
-
-  pagination?: {
-    page?: number;
-    limit?: number;
-  };
+  fromDate?: string;
+  toDate?: string;
 }
 
-/* =========================================
-   STATISTICS
-========================================= */
-
-export interface GateStatistics {
-  total: number;
-
-  pending: number;
-
-  cleared: number;
-
-  crossed: number;
-
-  cancelled: number;
-
-  terminalGate: number;
-
-  ecowasGate: number;
-}
-
-/* =========================================
-   RESPONSES
-========================================= */
-
-interface GateMovementResponse {
+export interface GateMovementListResponse {
   success: boolean;
-
-  data: GateMovement;
-}
-
-interface GateMovementListResponse {
-  success: boolean;
-
   data: GateMovement[];
 }
 
-interface GateStatisticsResponse {
+export interface GateMovementResponse {
   success: boolean;
+  data: GateMovement;
+  message?: string;
+}
 
-  data: GateStatistics;
+export interface GateMovementItemResponse {
+  success: boolean;
+  data: GateMovementItem;
+  message?: string;
+}
+
+export interface GateMovementDeleteResponse {
+  success: boolean;
+  message?: string;
+}
+
+export interface GateMovementStatistics {
+  /** Number of parent Gate Movement records. */
+  total: number;
+  /** Number of individual truck/container entries. */
+  totalItems: number;
+  pending: number;
+  cleared: number;
+  crossed: number;
+  cancelled: number;
+  terminalGate: number;
+  ecowasGate: number;
+}
+
+export interface GateStatisticsResponse {
+  success: boolean;
+  data: GateMovementStatistics;
 }
 
 /* =========================================
-   GET ALL
+   GET ALL PARENT RECORDS
 ========================================= */
-
-export async function getGateMovements(
-  params?: GateMovementFilters
-) {
-  const { data } =
-    await axiosInstance.get<GateMovementListResponse>(
-      "/gate-movements",
-      {
-        params,
-      }
-    );
-
+export async function getGateMovements(params?: GateMovementFilters) {
+  const { data } = await api.get<GateMovementListResponse>(
+    "/gate-movements",
+    { params },
+  );
   return data;
 }
 
 /* =========================================
-   GET ONE
+   GET ONE PARENT WITH ITS ITEMS
 ========================================= */
-
-export async function getGateMovement(
-  id: string
-) {
-  const { data } =
-    await axiosInstance.get<GateMovementResponse>(
-      `/gate-movements/${id}`
-    );
-
+export async function getGateMovement(id: string) {
+  const { data } = await api.get<GateMovementResponse>(
+    `/gate-movements/${encodeURIComponent(id)}`,
+  );
   return data;
 }
 
 /* =========================================
-   CREATE
+   CREATE PARENT
 ========================================= */
-
-export async function createGateMovement(
-  payload: CreateGateMovementDto
-) {
-  const { data } =
-    await axiosInstance.post<GateMovementResponse>(
-      "/gate-movements",
-      payload
-    );
-
+export async function createGateMovement(payload: CreateGateMovementDto) {
+  const { data } = await api.post<GateMovementResponse>(
+    "/gate-movements",
+    payload,
+  );
   return data;
 }
 
 /* =========================================
-   UPDATE
+   UPDATE PARENT
 ========================================= */
-
 export async function updateGateMovement({
   id,
   payload,
 }: {
   id: string;
-
   payload: UpdateGateMovementDto;
 }) {
-  const { data } =
-    await axiosInstance.patch<GateMovementResponse>(
-      `/gate-movements/${id}`,
-      payload
-    );
-
+  const { data } = await api.patch<GateMovementResponse>(
+    `/gate-movements/${encodeURIComponent(id)}`,
+    payload,
+  );
   return data;
 }
 
 /* =========================================
-   UPDATE STATUS
+   CREATE ITEM UNDER A PARENT
 ========================================= */
+export async function createGateMovementItem({
+  gateMovementId,
+  payload,
+}: {
+  gateMovementId: string;
+  payload: CreateGateMovementItemDto;
+}) {
+  const { data } = await api.post<GateMovementItemResponse>(
+    `/gate-movements/${encodeURIComponent(gateMovementId)}/items`,
+    payload,
+  );
+  return data;
+}
 
-export async function updateGateMovementStatus({
-  id,
+/* =========================================
+   UPDATE ITEM
+========================================= */
+export async function updateGateMovementItem({
+  gateMovementId,
+  itemId,
+  payload,
+}: {
+  gateMovementId: string;
+  itemId: string;
+  payload: UpdateGateMovementItemDto;
+}) {
+  const { data } = await api.patch<GateMovementItemResponse>(
+    `/gate-movements/${encodeURIComponent(gateMovementId)}/items/${encodeURIComponent(itemId)}`,
+    payload,
+  );
+  return data;
+}
+
+/* =========================================
+   UPDATE ITEM STATUS
+   Status belongs to GateMovementItem, not parent.
+========================================= */
+export async function updateGateMovementItemStatus({
+  gateMovementId,
+  itemId,
   status,
 }: {
-  id: string;
-
+  gateMovementId: string;
+  itemId: string;
   status: GateMovementStatus;
 }) {
-  const { data } =
-    await axiosInstance.patch<GateMovementResponse>(
-      `/gate-movements/${id}/status`,
-      {
-        status,
-      }
-    );
-
+  const { data } = await api.patch<GateMovementItemResponse>(
+    `/gate-movements/${encodeURIComponent(gateMovementId)}/items/${encodeURIComponent(itemId)}/status`,
+    { status },
+  );
   return data;
 }
 
 /* =========================================
-   DELETE
+   DELETE ITEM
 ========================================= */
+export async function deleteGateMovementItem({
+  gateMovementId,
+  itemId,
+}: {
+  gateMovementId: string;
+  itemId: string;
+}) {
+  const { data } = await api.delete<GateMovementDeleteResponse>(
+    `/gate-movements/${encodeURIComponent(gateMovementId)}/items/${encodeURIComponent(itemId)}`,
+  );
+  return data;
+}
 
-export async function deleteGateMovement(
-  id: string
-) {
-  const { data } =
-    await axiosInstance.delete(
-      `/gate-movements/${id}`
-    );
-
+/* =========================================
+   DELETE PARENT
+========================================= */
+export async function deleteGateMovement(id: string) {
+  const { data } = await api.delete<GateMovementDeleteResponse>(
+    `/gate-movements/${encodeURIComponent(id)}`,
+  );
   return data;
 }
 
 /* =========================================
    STATISTICS
 ========================================= */
-
 export async function getGateStatistics() {
-  const { data } =
-    await axiosInstance.get<GateStatisticsResponse>(
-      "/gate-movements/statistics"
-    );
-
+  const { data } = await api.get<GateStatisticsResponse>(
+    "/gate-movements/statistics",
+  );
   return data;
 }

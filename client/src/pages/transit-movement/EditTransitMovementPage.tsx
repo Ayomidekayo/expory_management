@@ -18,6 +18,7 @@ import type {
 import type {
   TransitMovementFormValues,
 } from "../../validations/transit-movement-form.schema";
+import TransitMovementDocumentsCard from "../../components/transit-movement/TransitMovementDocumentsCard";
 
 function mapMovementToForm(
   movement: TransitMovement,
@@ -187,6 +188,8 @@ export default function EditTransitMovementPage() {
         isSubmitting={updateMutation.isPending}
         isLocked={movement.isLocked}
       />
+      <TransitMovementDocumentsCard movement={movement} />
+
     </div>
   );
 }

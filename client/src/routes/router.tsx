@@ -56,7 +56,6 @@ import TransitsPage from "../pages/transit/TransitsPage";
 import CreateTransitPage from "../pages/transit/CreateTransitPage";
 import TransitDetailsPage from "../pages/transit/TransitDetailsPage";
 
-import CreateDocumentPage from "../pages/documents/CreateDocumentPage";
 import DocumentDetailsPage from "../pages/documents/DocumentDetailsPage";
 
 import ClientListPage from "../pages/client/ClientListPage";
@@ -95,6 +94,17 @@ import TransitMovementDetailsPage from "../pages/transit-movement/TransitMovemen
 import CreateTransitMovementPage from "../pages/transit-movement/CreateTransitMovementPage";
 import TransitMovementsPage from "../pages/transit-movement/TransitMovementsPage";
 import { CreateTransporterPage, EditTransporterPage, TransporterDetailsPage, TransportersPage } from "../features/transpoter/pages/transporter";
+import AgentTransitsPage from "../features/agent/pages/agent-transit/AgentTransitsPage";
+import CreateAgentTransitPage from "../features/agent/pages/agent-transit/CreateAgentTransitPage";
+import AgentTransitDetailsPage from "../features/agent/pages/agent-transit/AgentTransitDetailsPage";
+import EditAgentTransitPage from "../features/agent/pages/agent-transit/EditAgentTransitPage";
+import CreateDocumentPage from "../pages/documents/CreateDocumentPage";
+import TerminalLoadingDetailsPage from "../features/terminal-loading/pages/TerminalLoadingDetailsPage";
+import CreateTerminalLoadingPage from "../features/terminal-loading/pages/CreateTerminalLoadingPage";
+import TerminalLoadingsPage from "../features/terminal-loading/pages/TerminalLoadingsPage";
+import AgentRegisterPage from "../features/auth/AgentRegisterPage";
+import AgentLoginPage from "../features/auth/AgentLoginPage";
+
 
 
 
@@ -159,6 +169,15 @@ export const router = createBrowserRouter([
   path:"/get-a-quote",
   element:<PublicQuotationPage/>
 },
+{
+  path: "/agent/login",
+  element: <AgentLoginPage />,
+},
+{
+  path: "/agent/register",
+  element: <AgentRegisterPage />,
+},
+
 
   // ================================
   // PROTECTED ROUTES
@@ -652,7 +671,7 @@ export const router = createBrowserRouter([
             path: "/documents/create",
             element: (
               <PermissionRoute permission="UPLOAD_DOCUMENT">
-                <CreateDocumentPage />
+                <CreateDocumentPage/>
               </PermissionRoute>
             ),
           },
@@ -851,6 +870,65 @@ export const router = createBrowserRouter([
   element: (
     <PermissionRoute permission="EDIT_TRANSPORTER">
       <EditTransporterPage />
+    </PermissionRoute>
+  ),
+},
+
+//transit agent 
+{
+  path: "/agent-transits",
+  element: (
+    <PermissionRoute permission="VIEW_AGENT_TRANSITS">
+      <AgentTransitsPage />
+    </PermissionRoute>
+  ),
+},
+{
+  path: "/agent-transits/new",
+  element: (
+    <PermissionRoute permission="CREATE_AGENT_TRANSIT">
+      <CreateAgentTransitPage />
+    </PermissionRoute>
+  ),
+},
+{
+  path: "/agent-transits/:id",
+  element: (
+    <PermissionRoute permission="VIEW_AGENT_TRANSITS">
+      <AgentTransitDetailsPage />
+    </PermissionRoute>
+  ),
+},
+{
+  path: "/agent-transits/:id/edit",
+  element: (
+    <PermissionRoute permission="EDIT_AGENT_TRANSIT">
+      <EditAgentTransitPage />
+    </PermissionRoute>
+  ),
+},
+
+{
+  path: "/terminal-loadings",
+  element: (
+    <PermissionRoute permission="VIEW_TERMINAL_LOADINGS">
+      <TerminalLoadingsPage />
+    </PermissionRoute>
+  ),
+},
+{
+  path: "/terminal-loadings/new",
+  element: (
+    <PermissionRoute permission="CREATE_TERMINAL_LOADING">
+      <CreateTerminalLoadingPage />
+    </PermissionRoute>
+  ),
+},
+{
+  path: "/terminal-loadings/:id",
+  element: (
+    <PermissionRoute permission="VIEW_TERMINAL_LOADINGS">
+      <TerminalLoadingDetailsPage />
     </PermissionRoute>
   ),
 },

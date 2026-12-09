@@ -1,592 +1,207 @@
-import {
-  ArrowLeft,
-  Loader2,
-  Save,
-} from "lucide-react";
-
-import {
-  useNavigate,
-  useParams,
-} from "react-router-dom";
-
-import {
-  useEffect,
-  useState,
-} from "react";
+import { ArrowLeft, CalendarDays, FileText, Loader2, Save, UserRound } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
 import {
   useGateMovement,
   useUpdateGateMovement,
 } from "../../hooks/gates/useGateMovements";
 
-import type {
-  GateMovementStatus,
-  GateType,
-} from "../../api/gate-movement.api";
+function toDateInputValue(value?: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localDate.toISOString().slice(0, 10);
+}
 
 export default function EditGateMovementPage() {
   const navigate = useNavigate();
-
-  const { id } = useParams<{
-    id: string;
-  }>();
+  const { id } = useParams<{ id: string }>();
 
   const {
     data: response,
     isLoading,
     isError,
   } = useGateMovement(id);
-
-  const updateGate =
-    useUpdateGateMovement();
-
+  const updateGate = useUpdateGateMovement();
   const movement = response?.data;
 
-  /* =========================================
-     FORM STATE
-  ========================================= */
-
-  const [containerNumber, setContainerNumber] =
-    useState("");
-
-  const [yardStoreNumber, setYardStoreNumber] =
-    useState("");
-
-  const [truckFrontPlate, setTruckFrontPlate] =
-    useState("");
-
-  const [truckBackPlate, setTruckBackPlate] =
-    useState("");
-
-  const [gateType, setGateType] =
-    useState<GateType>("TERMINAL_GATE");
-
-  const [status, setStatus] =
-    useState<GateMovementStatus>("PENDING");
-
-  const [notes, setNotes] =
-    useState("");
-
-  /* =========================================
-     LOAD MOVEMENT INTO FORM
-  ========================================= */
+  const [clientName, setClientName] = useState("");
+  const [gateDate, setGateDate] = useState("");
+  const [notes, setNotes] = useState("");
 
   useEffect(() => {
     if (!movement) return;
-
-    setContainerNumber(
-      movement.containerNumber || ""
-    );
-
-    setYardStoreNumber(
-      movement.yardStoreNumber || ""
-    );
-
-    setTruckFrontPlate(
-      movement.truckFrontPlate || ""
-    );
-
-    setTruckBackPlate(
-      movement.truckBackPlate || ""
-    );
-
-    setGateType(movement.gateType);
-
-    setStatus(movement.status);
-
-    setNotes(movement.notes || "");
+    setClientName(movement.clientName ?? "");
+    setGateDate(toDateInputValue(movement.gateDate));
+    setNotes(movement.notes ?? "");
   }, [movement]);
 
-  /* =========================================
-     SUBMIT
-  ========================================= */
-
-  const handleSubmit = (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (!movement) return;
-
-    const trimmedContainerNumber =
-      containerNumber.trim();
-
-    const trimmedFrontPlate =
-      truckFrontPlate.trim();
-
-    const trimmedBackPlate =
-      truckBackPlate.trim();
-
-    if (!trimmedContainerNumber) {
-      return;
-    }
-
-    if (!trimmedFrontPlate) {
-      return;
-    }
-
-    if (!trimmedBackPlate) {
-      return;
-    }
+    if (!movement || !clientName.trim() || !gateDate) return;
 
     updateGate.mutate(
       {
         id: movement.id,
-
         payload: {
-          /*
-           * Required by UpdateGateMovementDto.
-           * Kept read-only in the UI because the
-           * container relationship should not be
-           * changed from this page.
-           */
-          containerId:
-            movement.containerId ||
-            undefined,
-
-          containerNumber:
-            trimmedContainerNumber,
-
-          yardStoreNumber:
-            yardStoreNumber.trim() || undefined,
-
-          truckFrontPlate:
-            trimmedFrontPlate,
-
-          truckBackPlate:
-            trimmedBackPlate,
-
-          gateType,
-
-          status,
-
-          notes:
-            notes.trim() || undefined,
+          clientName: clientName.trim(),
+          gateDate: new Date(`${gateDate}T00:00:00`).toISOString(),
+          notes: notes.trim() || null,
         },
       },
-
       {
-        onSuccess: () => {
-          navigate(
-            `/gates/${movement.id}`
-          );
-        },
-      }
+        onSuccess: () => navigate(`/gates/${movement.id}`),
+      },
     );
-  };
-
-  /* =========================================
-     LOADING
-  ========================================= */
+  }
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto max-w-4xl space-y-6">
         <div className="h-10 w-56 animate-pulse rounded-xl bg-slate-200" />
-
-        <div className="rounded-2xl bg-slate-100 p-8">
-          <div className="space-y-4">
-            {Array.from({ length: 6 }).map(
-              (_, index) => (
-                <div
-                  key={index}
-                  className="h-12 animate-pulse rounded-xl bg-white"
-                />
-              )
-            )}
-          </div>
+        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
+          <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-28 animate-pulse rounded-xl bg-slate-100" />
         </div>
       </div>
     );
   }
 
-  /* =========================================
-     ERROR / NOT FOUND
-  ========================================= */
-
   if (isError || !movement) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
-        <h2 className="text-lg font-semibold text-red-800">
-          Gate movement not found
-        </h2>
-
+        <h2 className="text-lg font-semibold text-red-800">Gate movement not found</h2>
         <p className="mt-2 text-sm text-red-600">
-          The gate movement may have been deleted
-          or the requested ID is invalid.
+          The parent record may have been deleted or the requested ID is invalid.
         </p>
-
         <button
           type="button"
-          onClick={() =>
-            navigate("/gates")
-          }
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+          onClick={() => navigate("/gates")}
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
-          <ArrowLeft size={17} />
-          Back to Gates
+          <ArrowLeft size={17} /> Back to Gates
         </button>
       </div>
     );
   }
 
-  /* =========================================
-     PAGE
-  ========================================= */
-
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-5 sm:space-y-6">
+      <header>
+        <button
+          type="button"
+          onClick={() => navigate(`/gates/${movement.id}`)}
+          className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-slate-500 transition hover:text-slate-900"
+        >
+          <ArrowLeft size={17} /> Back to gate movement
+        </button>
+        <p className="text-sm text-slate-500">Gate Movement · Parent record</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Edit Gate Movement
+        </h1>
+        <p className="mt-1 text-sm leading-6 text-slate-500">
+          Update the client, parent gate date and general notes. Individual truck/container entries are managed separately.
+        </p>
+      </header>
 
-      {/* =====================================
-          HEADER
-      ===================================== */}
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              navigate(
-                `/gates/${movement.id}`
-              )
-            }
-            className="mt-1 rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 transition hover:bg-slate-50"
-            aria-label="Back to gate movement"
-          >
-            <ArrowLeft size={19} />
-          </button>
-
-          <div>
-            <p className="text-sm text-slate-500">
-              Gate Movement
-            </p>
-
-            <h1 className="text-2xl font-bold text-slate-900">
-              Edit Gate Movement
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              {movement.containerNumber}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* =====================================
-          FORM
-      ===================================== */}
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6"
-      >
-
-        {/* ===================================
-            READ-ONLY RELATIONSHIP
-        =================================== */}
-
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-6 py-5">
-            <h2 className="font-semibold text-slate-900">
-              Movement Information
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Container and shipment relationships
-              cannot be changed from this page.
-            </p>
-          </div>
-
-          <div className="grid gap-5 p-6 sm:grid-cols-2">
-
-            <ReadOnlyField
-              label="Container"
-              value={
-                movement.containerNumber ||
-                "—"
-              }
-            />
-
-            <ReadOnlyField
-              label="Shipment"
-              value={
-                movement.container?.shipment
-                  ?.shipmentNumber ||
-                "Not linked"
-              }
-            />
-
-            <ReadOnlyField
-              label="Shipment Status"
-              value={
-                movement.container?.shipment
-                  ?.status || "—"
-              }
-            />
-
-            <ReadOnlyField
-              label="Transport Mode"
-              value={
-                movement.container?.shipment
-                  ?.transportMode || "—"
-              }
-            />
-          </div>
-        </section>
-
-        {/* ===================================
-            EDITABLE GATE DETAILS
-        =================================== */}
-
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-6 py-5">
-            <h2 className="font-semibold text-slate-900">
-              Gate Details
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Update the operational information
-              recorded for this gate movement.
-            </p>
-          </div>
-
-          <div className="grid gap-5 p-6 sm:grid-cols-2">
-
-            {/* Container Number */}
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Container Number
-              </label>
-
-              <input
-                value={containerNumber}
-                readOnly
-                className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none"
-              />
-
-              <p className="mt-1.5 text-xs text-slate-400">
-                Container assignment cannot be changed here.
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-start gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+              <FileText size={20} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-semibold text-slate-900">Parent record information</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                These details apply to the overall Gate Movement, not to an individual truck or container.
               </p>
             </div>
+          </div>
 
-            {/* Yard */}
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Yard / Store Number
+          <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
+            <div className="min-w-0">
+              <label htmlFor="gate-client-name" className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <UserRound size={16} className="text-slate-400" /> Client name <span className="text-red-500">*</span>
               </label>
-
               <input
-                value={yardStoreNumber}
-                onChange={(event) =>
-                  setYardStoreNumber(
-                    event.target.value
-                  )
-                }
-                placeholder="Enter yard/store number"
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                id="gate-client-name"
+                value={clientName}
+                onChange={(event) => setClientName(event.target.value)}
+                placeholder="Enter client or company name"
+                autoComplete="organization"
+                maxLength={160}
+                required
+                className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
               />
             </div>
 
-            {/* Gate */}
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Gate Type
+            <div className="min-w-0">
+              <label htmlFor="gate-date" className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <CalendarDays size={16} className="text-slate-400" /> Gate date <span className="text-red-500">*</span>
               </label>
-
-              <select
-                value={gateType}
-                onChange={(event) =>
-                  setGateType(
-                    event.target.value as GateType
-                  )
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
-              >
-                <option value="TERMINAL_GATE">
-                  Terminal Gate
-                </option>
-
-                <option value="ECOWAS_GATE">
-                  ECOWAS Gate
-                </option>
-              </select>
-            </div>
-
-            {/* Front plate */}
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Truck Front Plate
-              </label>
-
               <input
-                value={truckFrontPlate}
-                onChange={(event) =>
-                  setTruckFrontPlate(
-                    event.target.value
-                  )
-                }
-                placeholder="Enter front plate"
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm uppercase outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                id="gate-date"
+                type="date"
+                value={gateDate}
+                onChange={(event) => setGateDate(event.target.value)}
+                required
+                className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
               />
             </div>
 
-            {/* Back plate */}
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Truck Back Plate
+            <div className="min-w-0 sm:col-span-2">
+              <label htmlFor="gate-parent-notes" className="mb-2 block text-sm font-semibold text-slate-700">
+                Parent notes <span className="font-normal text-slate-400">(optional)</span>
               </label>
-
-              <input
-                value={truckBackPlate}
-                onChange={(event) =>
-                  setTruckBackPlate(
-                    event.target.value
-                  )
-                }
-                placeholder="Enter back plate"
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm uppercase outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+              <textarea
+                id="gate-parent-notes"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                rows={4}
+                maxLength={2000}
+                placeholder="Add notes about this overall gate movement..."
+                className="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
               />
-            </div>
-
-            {/* Status */}
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Status
-              </label>
-
-              <select
-                value={status}
-                onChange={(event) =>
-                  setStatus(
-                    event.target.value as GateMovementStatus
-                  )
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
-              >
-                <option value="PENDING">
-                  Pending
-                </option>
-
-                <option value="CLEARED">
-                  Cleared
-                </option>
-
-                <option value="CROSSED">
-                  Crossed
-                </option>
-
-                <option value="CANCELLED">
-                  Cancelled
-                </option>
-              </select>
             </div>
           </div>
         </section>
 
-        {/* ===================================
-            NOTES
-        =================================== */}
-
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-6 py-5">
-            <h2 className="font-semibold text-slate-900">
-              Notes
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Add or update additional information
-              about this movement.
-            </p>
-          </div>
-
-          <div className="p-6">
-            <textarea
-              value={notes}
-              onChange={(event) =>
-                setNotes(event.target.value)
-              }
-              rows={5}
-              placeholder="Enter notes..."
-              className="w-full resize-none rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
-            />
-          </div>
+        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-slate-800">Individual entries are managed separately</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            Container number, yard/store number, truck plates, gate type, item date and status belong to each Gate Movement Item. Editing this parent record will not change those entries.
+          </p>
         </section>
 
-        {/* ===================================
-            ACTIONS
-        =================================== */}
+        {updateGate.isError && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            Unable to update the Gate Movement. Please review the fields and try again.
+          </p>
+        )}
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
-            onClick={() =>
-              navigate(
-                `/gates/${movement.id}`
-              )
-            }
+            onClick={() => navigate(`/gates/${movement.id}`)}
             disabled={updateGate.isPending}
-            className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
-
           <button
             type="submit"
-            disabled={
-              updateGate.isPending ||
-              !containerNumber.trim() ||
-              !truckFrontPlate.trim() ||
-              !truckBackPlate.trim()
-            }
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={updateGate.isPending || !clientName.trim() || !gateDate}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {updateGate.isPending ? (
-              <>
-                <Loader2
-                  size={17}
-                  className="animate-spin"
-                />
-                Saving...
-              </>
-            ) : (
-              <>
-                <Save size={17} />
-                Save Changes
-              </>
-            )}
+            {updateGate.isPending ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
+            {updateGate.isPending ? "Saving changes..." : "Save changes"}
           </button>
         </div>
       </form>
-    </div>
-  );
-}
-
-/* =========================================
-   READ ONLY FIELD
-========================================= */
-
-function ReadOnlyField({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-        {label}
-      </p>
-
-      <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-        {value}
-      </p>
     </div>
   );
 }

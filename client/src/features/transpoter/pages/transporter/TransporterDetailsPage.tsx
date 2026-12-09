@@ -38,6 +38,8 @@ import type {
   TransporterStatus,
   UpdateTransporterItemPayload,
 } from "../../types/transporter";
+import TransporterDocumentsCard from "../../components/transporter/TransporterDocumentsCard";
+
 
 const statuses: { value: TransporterStatus; label: string }[] = [
   { value: "PENDING", label: "Pending" },
@@ -377,6 +379,9 @@ export default function TransporterDetailsPage() {
           </>
         )}
       </section>
+
+      {/* RELATED DOCUMENTS: transporter documents and linked shipment documents */}
+      <TransporterDocumentsCard transporter={transporter} />
 
       {paymentItem && <PaymentDialog transporterId={id} item={paymentItem} onClose={() => setPaymentItem(null)} />}
       {itemToEdit && <EditItemDialog item={itemToEdit} onClose={() => setItemToEdit(null)} onSubmit={handleEditItem} />}

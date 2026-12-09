@@ -34,6 +34,7 @@ import TransportItemsTable from "../../components/transport/detail/TransportItem
 import AddTransportPaymentDialog from "../../components/transport/detail/AddTransportPaymentDialog";
 import TransportPaymentHistoryDialog from "../../components/transport/detail/TransportPaymentHistoryDialog";
 import DeleteTransportDialog from "../../components/transport/eleteTransportDialog";
+import TransportDocumentsCard from "../../components/transport/detail/TransportDocumentsCard";
 
 function formatCurrency(amount: number, currency: Currency) {
   const symbols: Record<Currency, string> = {
@@ -502,6 +503,7 @@ export default function TransportDetailsPage() {
         transportId={currentTransport.id}
         transportNumber={currentTransport.transportNumber}
       />
+      <TransportDocumentsCard transport={currentTransport} />
     </div>
   );
 }

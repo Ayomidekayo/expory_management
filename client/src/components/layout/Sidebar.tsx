@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 
@@ -9,12 +8,15 @@ import {
 } from "../../config/sidebar";
 import { useAuthStore } from "../../store/auth.store";
 import { hasPermission } from "../../utils/permissions";
+import { getLoginPathForRole } from "../../utils/auto-routes";
+
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
 
   const isExporter = user?.role === "EXPORTER";
+  const isAgent = user?.role === "AGENT";
 
   const menu = isExporter
     ? exporterSidebarItems
@@ -24,11 +26,16 @@ export default function Sidebar() {
 
   const homePath = isExporter
     ? "/exporter/quotations"
-    : "/dashboard";
+    : isAgent
+      ? "/agent-transits"
+      : "/dashboard";
 
   const handleLogout = () => {
+    // Capture the role-based destination before logout clears auth state.
+    const loginPath = getLoginPathForRole(user?.role);
+
     logout();
-    navigate("/login", { replace: true });
+    navigate(loginPath, { replace: true });
   };
 
   return (
@@ -71,8 +78,9 @@ export default function Sidebar() {
         </div>
 
         <button
+          type="button"
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-3 text-white transition hover:bg-red-600"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-3 text-white transition hover:bg-red-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-500/20"
         >
           <LogOut size={18} />
           Logout

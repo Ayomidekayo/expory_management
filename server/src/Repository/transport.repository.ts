@@ -1,7 +1,4 @@
 
-
-
-
 import { Prisma } from "../generated";
 import { prisma } from "../config/prisma";
 import { TransportQuery } from "../validations/transport-query.validation";
@@ -12,6 +9,12 @@ import {
 } from "../validations/transport.validation";
 
 class TransportRepository {
+  /*
+  =====================================
+  PREPARE TRANSPORT ITEM DATA
+  =====================================
+  */
+
   private prepareItemData(item: UpdateTransportItemDto) {
     const commonData = {
       itemDate: new Date(item.itemDate),
@@ -41,7 +44,12 @@ class TransportRepository {
     };
   }
 
-  /* CREATE */
+  /*
+  =====================================
+  CREATE TRANSPORT
+  =====================================
+  */
+
   async create(data: CreateTransportDto & { transportNumber: string }) {
     const { items, transportDate, ...transportData } = data;
 
@@ -59,16 +67,38 @@ class TransportRepository {
     );
   }
 
+  /*
+  =====================================
+  FIND LATEST TRANSPORT
+  =====================================
+  */
+
   async findLatestTransport() {
     return prisma.transport.findFirst({
-      orderBy: { createdAt: "desc" },
-      select: { transportNumber: true },
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        transportNumber: true,
+      },
     });
   }
 
-  /* LIST */
+  /*
+  =====================================
+  LIST TRANSPORTS
+  =====================================
+  */
+
   async findAll(query: TransportQuery) {
-    const { page, limit, search, shipmentId, sortBy, sortOrder } = query;
+    const {
+      page,
+      limit,
+      search,
+      shipmentId,
+      sortBy,
+      sortOrder,
+    } = query;
 
     const searchFilter: Prisma.TransportWhereInput = search?.trim()
       ? {
@@ -99,11 +129,36 @@ class TransportRepository {
               items: {
                 some: {
                   OR: [
-                    { name: { contains: search.trim(), mode: "insensitive" } },
-                    { frontPlateNumber: { contains: search.trim(), mode: "insensitive" } },
-                    { backPlateNumber: { contains: search.trim(), mode: "insensitive" } },
-                    { containerName: { contains: search.trim(), mode: "insensitive" } },
-                    { containerNumber: { contains: search.trim(), mode: "insensitive" } },
+                    {
+                      name: {
+                        contains: search.trim(),
+                        mode: "insensitive",
+                      },
+                    },
+                    {
+                      frontPlateNumber: {
+                        contains: search.trim(),
+                        mode: "insensitive",
+                      },
+                    },
+                    {
+                      backPlateNumber: {
+                        contains: search.trim(),
+                        mode: "insensitive",
+                      },
+                    },
+                    {
+                      containerName: {
+                        contains: search.trim(),
+                        mode: "insensitive",
+                      },
+                    },
+                    {
+                      containerNumber: {
+                        contains: search.trim(),
+                        mode: "insensitive",
+                      },
+                    },
                   ],
                 },
               },
@@ -121,11 +176,16 @@ class TransportRepository {
       prisma.transport.findMany({
         where,
         include: this.listInclude,
-        orderBy: { [sortBy]: sortOrder },
+        orderBy: {
+          [sortBy]: sortOrder,
+        },
         skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.transport.count({ where }),
+
+      prisma.transport.count({
+        where,
+      }),
     ]);
 
     return {
@@ -139,83 +199,173 @@ class TransportRepository {
     };
   }
 
+  /*
+  =====================================
+  FIND ITEM FOR LOCK
+  =====================================
+  */
+
   async findItemForLock(itemId: string) {
     return prisma.transportItem.findUnique({
-      where: { id: itemId },
+      where: {
+        id: itemId,
+      },
       select: {
         id: true,
         isLocked: true,
         lockedAt: true,
-        transport: { select: { id: true, isLocked: true } },
+        transport: {
+          select: {
+            id: true,
+            isLocked: true,
+          },
+        },
       },
     });
   }
 
+  /*
+  =====================================
+  UPDATE ITEM LOCK
+  =====================================
+  */
+
   async updateItemLock(itemId: string, isLocked: boolean) {
     return prisma.$transaction(async (tx) => {
       const item = await tx.transportItem.findUnique({
-        where: { id: itemId },
-        select: { id: true, transport: { select: { isLocked: true } } },
+        where: {
+          id: itemId,
+        },
+        select: {
+          id: true,
+          transport: {
+            select: {
+              isLocked: true,
+            },
+          },
+        },
       });
 
-      if (!item) throw new Error("Transport item not found.");
+      if (!item) {
+        throw new Error("Transport item not found.");
+      }
+
       if (item.transport.isLocked) {
-        throw new Error("Cannot lock or unlock an item while its parent transport is locked.");
+        throw new Error(
+          "Cannot lock or unlock an item while its parent transport is locked.",
+        );
       }
 
       return tx.transportItem.update({
-        where: { id: itemId },
-        data: { isLocked, lockedAt: isLocked ? new Date() : null },
+        where: {
+          id: itemId,
+        },
+        data: {
+          isLocked,
+          lockedAt: isLocked ? new Date() : null,
+        },
         include: {
-          payments: { orderBy: { paymentDate: "desc" } },
+          payments: {
+            orderBy: {
+              paymentDate: Prisma.SortOrder.desc,
+            },
+          },
         },
       });
     });
   }
 
-  /* DETAILS */
+  /*
+  =====================================
+  TRANSPORT DETAILS
+  =====================================
+  */
+
   async findById(id: string) {
     return prisma.transport.findUnique({
-      where: { id },
+      where: {
+        id,
+      },
       include: this.detailsInclude,
     });
   }
+
+  /*
+  =====================================
+  FIND TRANSPORT BY SHIPMENT
+  =====================================
+  */
 
   async findByShipmentId(shipmentId: string) {
     return prisma.transport.findFirst({
-      where: { shipmentId },
+      where: {
+        shipmentId,
+      },
       include: this.detailsInclude,
     });
   }
 
-  /* UPDATE PARENT AND ITEMS ATOMICALLY */
+  /*
+  =====================================
+  UPDATE TRANSPORT AND ITEMS
+  =====================================
+
+  Parent and child updates remain atomic.
+  Payment validation is preserved.
+  */
+
   async update(id: string, data: UpdateTransportDto, userId?: string) {
-    const { items, transportDate, ...transportData } = data;
+    const {
+      items,
+      transportDate,
+      ...transportData
+    } = data;
 
     return prisma.$transaction(async (tx) => {
       await tx.transport.update({
-        where: { id },
+        where: {
+          id,
+        },
         data: {
           ...transportData,
-          ...(transportDate !== undefined ? { transportDate: new Date(transportDate) } : {}),
-          ...(userId ? { updatedById: userId } : {}),
+
+          ...(transportDate !== undefined
+            ? {
+                transportDate: new Date(transportDate),
+              }
+            : {}),
+
+          ...(userId
+            ? {
+                updatedById: userId,
+              }
+            : {}),
         },
       });
 
       if (items !== undefined) {
         for (const item of items) {
           const { id: itemId } = item;
+
           const preparedData = this.prepareItemData(item);
 
           if (itemId) {
             const existingItem = await tx.transportItem.findFirst({
-              where: { id: itemId, transportId: id },
-              include: { payments: true },
+              where: {
+                id: itemId,
+                transportId: id,
+              },
+              include: {
+                payments: true,
+              },
             });
 
             if (!existingItem) {
-              throw new Error("Transport item does not belong to this transport.");
+              throw new Error(
+                "Transport item does not belong to this transport.",
+              );
             }
+
             if (existingItem.isLocked) {
               throw new Error("This Transport item is locked.");
             }
@@ -224,30 +374,46 @@ class TransportRepository {
               (total, payment) => total.plus(payment.amount),
               new Prisma.Decimal(0),
             );
-            const newCharge = new Prisma.Decimal(preparedData.chargeAmount);
+
+            const newCharge = new Prisma.Decimal(
+              preparedData.chargeAmount,
+            );
 
             if (newCharge.lessThan(totalPaid)) {
-              throw new Error("Charge amount cannot be less than the total paid amount.");
+              throw new Error(
+                "Charge amount cannot be less than the total paid amount.",
+              );
             }
+
             if (
               existingItem.payments.length > 0 &&
               preparedData.chargeCurrency !== existingItem.chargeCurrency
             ) {
-              throw new Error("Currency cannot be changed after payments have been recorded.");
+              throw new Error(
+                "Currency cannot be changed after payments have been recorded.",
+              );
             }
 
             const paymentStatus =
-              newCharge.greaterThan(0) && totalPaid.greaterThanOrEqualTo(newCharge)
+              newCharge.greaterThan(0) &&
+              totalPaid.greaterThanOrEqualTo(newCharge)
                 ? "PAID"
                 : totalPaid.equals(0)
                   ? "UNPAID"
-                  : existingItem.payments.some((payment) => payment.paymentType === "REGULAR")
+                  : existingItem.payments.some(
+                        (payment) => payment.paymentType === "REGULAR",
+                      )
                     ? "PARTIALLY_PAID"
                     : "ADVANCE";
 
             await tx.transportItem.update({
-              where: { id: itemId },
-              data: { ...preparedData, paymentStatus },
+              where: {
+                id: itemId,
+              },
+              data: {
+                ...preparedData,
+                paymentStatus,
+              },
             });
           } else {
             await tx.transportItem.create({
@@ -262,48 +428,70 @@ class TransportRepository {
       }
 
       return tx.transport.findUniqueOrThrow({
-        where: { id },
+        where: {
+          id,
+        },
         include: this.detailsInclude,
       });
     });
   }
 
-async delete(id: string) {
-  return prisma.$transaction(async (tx) => {
-    // Fetch the record before deletion so the existing response shape is preserved.
-    const transport = await tx.transport.findUnique({
-      where: { id },
-      include: this.detailsInclude,
-    });
+  /*
+  =====================================
+  DELETE TRANSPORT
+  =====================================
+  */
 
-    if (!transport) {
-      throw new Error("TRANSPORT_NOT_FOUND");
-    }
-
-    const itemIds = transport.items.map((item) => item.id);
-
-    // The payment FK uses Restrict, so remove dependent payments first.
-    if (itemIds.length > 0) {
-      await tx.transportPayment.deleteMany({
+  async delete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      const transport = await tx.transport.findUnique({
         where: {
-          transportItemId: { in: itemIds },
+          id,
+        },
+        include: this.detailsInclude,
+      });
+
+      if (!transport) {
+        throw new Error("TRANSPORT_NOT_FOUND");
+      }
+
+      const itemIds = transport.items.map((item) => item.id);
+
+      // Remove dependent payments before deleting child items.
+      if (itemIds.length > 0) {
+        await tx.transportPayment.deleteMany({
+          where: {
+            transportItemId: {
+              in: itemIds,
+            },
+          },
+        });
+
+        await tx.transportItem.deleteMany({
+          where: {
+            transportId: id,
+          },
+        });
+      }
+
+      // Finally remove the parent Transport record.
+      await tx.transport.delete({
+        where: {
+          id,
         },
       });
 
-      // Then remove the child items.
-      await tx.transportItem.deleteMany({
-        where: { transportId: id },
-      });
-    }
-
-    // Finally remove the parent Transport record.
-    await tx.transport.delete({
-      where: { id },
+      return transport;
     });
+  }
 
-    return transport;
-  });
-}
+  /*
+  =====================================
+  LIST INCLUDE
+  =====================================
+
+  Lightweight response for Transport listing.
+  */
 
   private listInclude = {
     shipment: {
@@ -311,58 +499,153 @@ async delete(id: string) {
         id: true,
         shipmentNumber: true,
         shipmentDate: true,
-        client: { select: { id: true, companyName: true } },
+
+        client: {
+          select: {
+            id: true,
+            companyName: true,
+          },
+        },
       },
     },
+
     items: {
       select: {
         chargeAmount: true,
         chargeCurrency: true,
       },
     },
-    _count: { select: { items: true } },
-  } satisfies Prisma.TransportInclude;
 
-  private detailsInclude = {
-    shipment: {
+    _count: {
       select: {
-        id: true,
-        shipmentNumber: true,
-        shipmentDate: true,
-        client: { select: { id: true, companyName: true } },
+        items: true,
       },
     },
-    items: {
-      orderBy: { createdAt: Prisma.SortOrder.asc },
-      include: {
-        payments: {
-          orderBy: { paymentDate: Prisma.SortOrder.desc },
+  } satisfies Prisma.TransportInclude;
+
+  /*
+  =====================================
+  DETAILS INCLUDE
+  =====================================
+
+  Includes:
+
+  1. Documents uploaded directly to Transport.
+  2. Documents uploaded to its Shipment.
+  3. Existing Transport items.
+  4. Payment history for each item.
+  5. Existing item count.
+
+  This is used by create, details,
+  shipment lookup, update and delete.
+  */
+
+
+private detailsInclude = {
+  // Documents uploaded directly to this Transport.
+  documents: {
+    orderBy: {
+      uploadedAt: Prisma.SortOrder.desc,
+    },
+  },
+
+  // Shipment information and its related documents.
+  shipment: {
+    select: {
+      id: true,
+      shipmentNumber: true,
+      shipmentDate: true,
+
+      client: {
+        select: {
+          id: true,
+          companyName: true,
+        },
+      },
+
+      documents: {
+        orderBy: {
+          uploadedAt: Prisma.SortOrder.desc,
         },
       },
     },
-    _count: { select: { items: true } },
-  } satisfies Prisma.TransportInclude;
+  },
+
+  // Preserve existing transport items and payments.
+  items: {
+    orderBy: {
+      createdAt: Prisma.SortOrder.asc,
+    },
+
+    include: {
+      payments: {
+        orderBy: {
+          paymentDate: Prisma.SortOrder.desc,
+        },
+      },
+    },
+  },
+
+  _count: {
+    select: {
+      items: true,
+    },
+  },
+} satisfies Prisma.TransportInclude;
+
+
+  /*
+  =====================================
+  FIND COLUMN LOCKS
+  =====================================
+  */
 
   async findColumnLocks() {
     return prisma.transportItemColumnLock.findMany({
-      orderBy: { columnKey: "asc" },
+      orderBy: {
+        columnKey: "asc",
+      },
     });
   }
+
+  /*
+  =====================================
+  FIND LOCKED COLUMN KEYS
+  =====================================
+  */
 
   async findLockedColumnKeys() {
     const locks = await prisma.transportItemColumnLock.findMany({
-      where: { isLocked: true },
-      select: { columnKey: true },
+      where: {
+        isLocked: true,
+      },
+      select: {
+        columnKey: true,
+      },
     });
+
     return locks.map((lock) => lock.columnKey);
   }
 
+  /*
+  =====================================
+  UPDATE COLUMN LOCK
+  =====================================
+  */
+
   async updateColumnLock(
     columnKey: string,
-    data: { isLocked: boolean; lockedById?: string; lockReason?: string | null },
+    data: {
+      isLocked: boolean;
+      lockedById?: string;
+      lockReason?: string | null;
+    },
   ) {
     return prisma.transportItemColumnLock.upsert({
-      where: { columnKey },
+      where: {
+        columnKey,
+      },
+
       create: {
         columnKey,
         isLocked: data.isLocked,
@@ -370,6 +653,7 @@ async delete(id: string) {
         lockedById: data.isLocked ? data.lockedById : null,
         lockReason: data.isLocked ? data.lockReason : null,
       },
+
       update: {
         isLocked: data.isLocked,
         lockedAt: data.isLocked ? new Date() : null,

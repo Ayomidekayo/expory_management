@@ -50,6 +50,19 @@ model User {
   transporterPayments    TransporterPayment[]        @relation("TransporterPaymentRecorder")
   transporterColumnLocks TransporterItemColumnLock[] @relation("TransporterColumnLockUser")
   updatedTransporters    Transporter[]               @relation("TransporterUpdatedBy")
+
+  terminalLoadingsCreated TerminalLoading[] @relation("TerminalLoadingCreator")
+  terminalLoadingsClosed  TerminalLoading[] @relation("TerminalLoadingCloser")
+  agentTransits           AgentTransit[]    @relation("AgentTransitOwner")
+
+  agentTransitPayments AgentTransitPayment[] @relation("AgentTransitPaymentRecorder")
+
+  uploadedAgentTransitDocuments Document[] @relation("AgentTransitDocumentUploader")
+
+  requestedAgentTransitEdits AgentTransitItemEditRequest[] @relation("AgentTransitEditRequester")
+  reviewedAgentTransitEdits  AgentTransitItemEditRequest[] @relation("AgentTransitEditReviewer")
+  lockedAgentTransitItems    AgentTransitItem[]            @relation("AgentTransitItemLocker")
+  agentTransitItemLockEvents AgentTransitItemLockEvent[]   @relation("AgentTransitItemLockActor")
 }
 
 model AllocationDocument {
@@ -150,14 +163,15 @@ model Shipment {
   transports        Transport[]
   transporters      Transporter[]
 
-  packingList      PackingList?
-  allocation       Allocation?       @relation(fields: [allocationId], references: [id])
-  client           Client            @relation(fields: [clientId], references: [id])
-  consignee        Consignee         @relation(fields: [consigneeId], references: [id])
-  createdBy        User              @relation(fields: [createdById], references: [id])
-  exporter         Exporter          @relation(fields: [exporterId], references: [id])
-  transits         Transit[]
-  transitMovements TransitMovement[]
+  packingList          PackingList?
+  allocation           Allocation?           @relation(fields: [allocationId], references: [id])
+  client               Client                @relation(fields: [clientId], references: [id])
+  consignee            Consignee             @relation(fields: [consigneeId], references: [id])
+  createdBy            User                  @relation(fields: [createdById], references: [id])
+  exporter             Exporter              @relation(fields: [exporterId], references: [id])
+  transits             Transit[]
+  transitMovements     TransitMovement[]
+  terminalLoadingItems TerminalLoadingItem[]
 
   @@index([shipmentDate])
   @@index([status])
@@ -204,35 +218,37 @@ model Invoice {
 }
 
 model Container {
-  id                     String               @id @default(cuid())
-  shipmentId             String
-  packingListId          String?
-  containerNumber        String               @unique
-  sealNumber             String?
-  containerType          ContainerType
-  containerSize          ContainerSize
-  grossWeight            Decimal?             @db.Decimal(18, 2)
-  netWeight              Decimal?             @db.Decimal(18, 2)
-  tareWeight             Decimal?             @db.Decimal(18, 2)
-  volume                 Decimal?             @db.Decimal(18, 2)
-  loadingLocation        String?
-  destination            String?
-  status                 ContainerStatus      @default(EMPTY)
-  shippingLine           String?
-  bookingReference       String?
-  containerCondition     String?
+  id                        String                     @id @default(cuid())
+  shipmentId                String
+  packingListId             String?
+  containerNumber           String                     @unique
+  sealNumber                String?
+  containerType             ContainerType
+  containerSize             ContainerSize
+  grossWeight               Decimal?                   @db.Decimal(18, 2)
+  netWeight                 Decimal?                   @db.Decimal(18, 2)
+  tareWeight                Decimal?                   @db.Decimal(18, 2)
+  volume                    Decimal?                   @db.Decimal(18, 2)
+  loadingLocation           String?
+  destination               String?
+  status                    ContainerStatus            @default(EMPTY)
+  shippingLine              String?
+  bookingReference          String?
+  containerCondition        String?
   // Terminal Charges
-  terminalChargeStatus   TerminalChargeStatus @default(UNPAID)
-  terminalChargeAmount   Decimal?             @db.Decimal(18, 2)
-  terminalChargeCurrency Currency?
-  terminalChargePaidAt   DateTime?
-  createdAt              DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
-  packingList            PackingList?         @relation(fields: [packingListId], references: [id])
-  shipment               Shipment             @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
-  documents              Document[]
-  transits               Transit[]
-  gateMovements          GateMovement[]
+  terminalChargeStatus      TerminalChargeStatus       @default(UNPAID)
+  terminalChargeAmount      Decimal?                   @db.Decimal(18, 2)
+  terminalChargeCurrency    Currency?
+  terminalChargePaidAt      DateTime?
+  createdAt                 DateTime                   @default(now())
+  updatedAt                 DateTime                   @updatedAt
+  packingList               PackingList?               @relation(fields: [packingListId], references: [id])
+  shipment                  Shipment                   @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  documents                 Document[]
+  transits                  Transit[]
+  agentTransitItems         AgentTransitItem[]
+  terminalLoadingContainers TerminalLoadingContainer[]
+  gateMovementItems         GateMovementItem[]
 }
 
 model InvoiceItem {
@@ -408,10 +424,12 @@ model Client {
   isActive         Boolean           @default(true)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  gateMovements    GateMovement[]
   allocations      Allocation[]
   shipments        Shipment[]
   transitMovements TransitMovement[]
   documents        Document[]
+  terminalLoadings TerminalLoading[]
 }
 
 model Document {
@@ -453,6 +471,36 @@ model Document {
   shipment    Shipment?    @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
   transit     Transit?     @relation(fields: [transitId], references: [id])
 
+  // Shared document associations across operational modules
+  agentTransitId     String?
+  agentTransitItemId String?
+  transportId        String?
+  transporterId      String?
+  transitMovementId  String?
+  gateMovementId     String?
+  uploadedById       String?
+
+  terminalLoading       TerminalLoading?     @relation(fields: [terminalLoadingId], references: [id], onDelete: Cascade)
+  terminalLoadingItem   TerminalLoadingItem? @relation(fields: [terminalLoadingItemId], references: [id], onDelete: Cascade)
+  agentTransit          AgentTransit?        @relation(fields: [agentTransitId], references: [id], onDelete: Cascade)
+  agentTransitItem      AgentTransitItem?    @relation(fields: [agentTransitItemId], references: [id], onDelete: Cascade)
+  transport             Transport?           @relation(fields: [transportId], references: [id], onDelete: Cascade)
+  transporter           Transporter?         @relation(fields: [transporterId], references: [id], onDelete: Cascade)
+  transitMovement       TransitMovement?     @relation(fields: [transitMovementId], references: [id], onDelete: Cascade)
+  gateMovement          GateMovement?        @relation(fields: [gateMovementId], references: [id], onDelete: Cascade)
+  uploadedBy            User?                @relation("AgentTransitDocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  terminalLoadingId     String?
+  terminalLoadingItemId String?
+
+  @@index([terminalLoadingId])
+  @@index([terminalLoadingItemId])
+  @@index([agentTransitId])
+  @@index([agentTransitItemId])
+  @@index([transportId])
+  @@index([transporterId])
+  @@index([transitMovementId])
+  @@index([gateMovementId])
+  @@index([uploadedById])
   @@index([shipmentId])
   @@index([containerId])
   @@index([invoiceId])
@@ -473,6 +521,7 @@ enum Role {
   OFFICER
   VIEWER
   EXPORTER
+  AGENT
 }
 
 enum ClientType {
@@ -572,7 +621,21 @@ enum Currency {
   NGN
   USD
   EUR
-  CFA
+  GBP
+  GHS
+  XOF
+  XAF
+  CNY
+  AED
+  ZAR
+  CAD
+  AUD
+  JPY
+  CHF
+  INR
+  KES
+  SAR
+  CFA // Retained for compatibility with existing records.
 }
 
 enum PaymentTerms {
@@ -720,6 +783,32 @@ enum Permission {
   // Lock management
   LOCK_TRANSPORT_ITEMS
   LOCK_TRANSPORT_COLUMNS
+
+  // Agent Transit permissions
+  VIEW_AGENT_TRANSITS
+  VIEW_ALL_AGENT_TRANSITS
+  CREATE_AGENT_TRANSIT
+  CREATE_AGENT_TRANSIT_ITEM
+  EDIT_AGENT_TRANSIT
+  DELETE_AGENT_TRANSIT
+  DELETE_AGENT_TRANSIT_ITEM
+  REQUEST_AGENT_TRANSIT_ITEM_EDIT
+  REVIEW_AGENT_TRANSIT_ITEM_EDITS
+  VIEW_AGENT_TRANSIT_PAYMENTS
+  MANAGE_AGENT_TRANSIT_PAYMENTS
+  MANAGE_AGENT_TRANSIT_ITEM_LOCKS
+  UPLOAD_AGENT_TRANSIT_DOCUMENT
+  DELETE_AGENT_TRANSIT_DOCUMENT
+
+  VIEW_TERMINAL_LOADINGS
+  CREATE_TERMINAL_LOADING
+  EDIT_TERMINAL_LOADING
+  CLOSE_TERMINAL_LOADING
+  CHANGE_TERMINAL_LOADING_ITEM_STATUS
+  MANAGE_TERMINAL_LOADING_ITEMS
+
+  DELETE_TERMINAL_LOADING_ITEM
+  VIEW_TERMINAL_LOADING_ITEM_DOCUMENTS
 }
 
 enum QuoteSubmissionItemType {
@@ -762,37 +851,6 @@ model InvoicePayment {
 
   @@index([invoiceId])
   @@index([invoiceItemId])
-}
-
-model GateMovement {
-  id String @id @default(cuid())
-
-  containerId String?
-  container   Container? @relation(fields: [containerId], references: [id])
-
-  containerNumber String
-  yardStoreNumber String?
-
-  truckFrontPlate String
-  truckBackPlate  String
-
-  gateType GateType
-
-  status GateMovementStatus @default(PENDING)
-
-  crossedAt DateTime?
-  clearedAt DateTime?
-
-  notes String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([containerId])
-  @@index([containerNumber])
-  @@index([gateType])
-  @@index([status])
-  @@index([createdAt])
 }
 
 enum QuoteMode {
@@ -1431,7 +1489,8 @@ model Transport {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  items TransportItem[]
+  items     TransportItem[]
+  documents Document[]
 
   @@index([shipmentId])
   @@index([transportDate])
@@ -1522,7 +1581,8 @@ model TransitMovement {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items TransitMovementItem[]
+  items     TransitMovementItem[]
+  documents Document[]
 
   @@index([shipmentId])
   @@index([transitDate])
@@ -1674,7 +1734,8 @@ model Transporter {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items TransporterItem[]
+  items     TransporterItem[]
+  documents Document[]
 
   @@index([shipmentId])
   @@index([transportDate])
@@ -1743,3 +1804,382 @@ model TransporterPayment {
   @@index([transportItemId])
   @@index([paymentDate])
 }
+
+model AgentTransit {
+  id String @id @default(cuid())
+
+  // Optional shipment number reference. This is plain text and has no
+  // relation to the Shipment model.
+
+  // Goods and ownership
+
+  ownerName String
+  agentId   String
+
+  // Transit information
+  transitDate DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  agent     User               @relation("AgentTransitOwner", fields: [agentId], references: [id], onDelete: Restrict)
+  items     AgentTransitItem[]
+  documents Document[]
+
+  @@index([agentId])
+  @@index([transitDate])
+  @@index([createdAt])
+}
+
+model AgentTransitItem {
+  id             String @id @default(cuid())
+  goodsName      String
+  agentTransitId String
+
+  // Item identification
+  transitNumber    String            @unique
+  itemType         TransportItemType
+  itemDate         DateTime          @default(now())
+  goodsDescription String?
+  // Container information
+  containerId      String?
+  containerName    String?
+  containerNumber  String?
+  sealNumber       String?
+  containerType    ContainerType?
+  containerSize    ContainerSize?
+
+  // Truck information
+  truckName        String?
+  frontPlateNumber String?
+  backPlateNumber  String?
+
+  // Transit information
+  origin        String
+  destination   String
+  transportMode TransportMode
+
+  // Additional information
+  transporter    String?
+  transitInvoice String?
+  agentNumber    String?
+
+  // Quantity and pricing. The API calculates totalPrice = quantity × unitPrice.
+  quantity    Decimal? @db.Decimal(18, 2)
+  description String? // Retained for compatibility with existing item records.
+  unitPrice   Decimal? @db.Decimal(18, 2)
+  totalPrice  Decimal  @db.Decimal(18, 2)
+
+  // Payment information
+  currency      Currency      @default(NGN)
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  // Item-level lock state. Fully paid items are automatically locked by the payment service.
+  isLocked   Boolean                     @default(false)
+  lockedAt   DateTime?
+  lockedById String?
+  lockSource AgentTransitItemLockSource?
+  lockReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  agentTransit AgentTransit @relation(fields: [agentTransitId], references: [id], onDelete: Cascade)
+
+  container Container? @relation(fields: [containerId], references: [id], onDelete: SetNull)
+
+  payments     AgentTransitPayment[]
+  documents    Document[]
+  editRequests AgentTransitItemEditRequest[]
+  lockEvents   AgentTransitItemLockEvent[]
+  lockedBy     User?                         @relation("AgentTransitItemLocker", fields: [lockedById], references: [id], onDelete: SetNull)
+
+  @@index([agentTransitId])
+  @@index([containerId])
+  @@index([itemType])
+  @@index([origin, destination])
+  @@index([transportMode])
+  @@index([paymentStatus])
+  @@index([isLocked])
+  @@index([lockedById])
+  @@index([itemDate])
+  @@index([createdAt])
+}
+
+model AgentTransitPayment {
+  id String @id @default(cuid())
+
+  agentTransitItemId String
+  recordedById       String
+
+  amount      Decimal         @db.Decimal(18, 2)
+  paymentType ItemPaymentType
+  paymentDate DateTime        @default(now())
+
+  paymentMethod String?
+  reference     String?
+  description   String?
+  notes         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agentTransitItem AgentTransitItem @relation(fields: [agentTransitItemId], references: [id], onDelete: Cascade)
+
+  recordedBy User @relation("AgentTransitPaymentRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([agentTransitItemId])
+  @@index([paymentDate])
+  @@index([recordedById])
+}
+
+enum AgentTransitItemLockSource {
+  ADMIN
+  PAYMENT_COMPLETED
+}
+
+enum AgentTransitItemLockAction {
+  LOCKED
+  UNLOCKED
+  AUTO_LOCKED
+  AUTO_UNLOCKED
+}
+
+enum AgentTransitItemEditRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model AgentTransitItemLockEvent {
+  id String @id @default(cuid())
+
+  agentTransitItemId String
+  actorUserId        String?
+
+  action    AgentTransitItemLockAction
+  reason    String?
+  createdAt DateTime                   @default(now())
+
+  agentTransitItem AgentTransitItem @relation(fields: [agentTransitItemId], references: [id], onDelete: Cascade)
+  actor            User?            @relation("AgentTransitItemLockActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([agentTransitItemId, createdAt])
+  @@index([actorUserId])
+  @@index([action])
+}
+
+model AgentTransitItemEditRequest {
+  id String @id @default(cuid())
+
+  agentTransitItemId String
+  requestedById      String
+  reviewedById       String?
+
+  // JSON snapshot of the fields the agent is asking to change.
+  requestedChanges Json
+  reason           String
+
+  status AgentTransitItemEditRequestStatus @default(PENDING)
+
+  reviewerNote String?
+  reviewedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agentTransitItem AgentTransitItem @relation(fields: [agentTransitItemId], references: [id], onDelete: Cascade)
+
+  requestedBy User @relation("AgentTransitEditRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+
+  reviewedBy User? @relation("AgentTransitEditReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([agentTransitItemId, status])
+  @@index([requestedById, createdAt])
+  @@index([reviewedById])
+}
+
+// ============================================================
+// TERMINAL LOADING
+// Append these enums and models to your existing schema.prisma.
+// Then add the inverse relation fields shown in the comments
+// below to your existing User, Client, Shipment, Container and
+// Document models.
+// ============================================================
+
+enum TerminalLoadingItemStatus {
+  PENDING
+  LOADING_IN_PROGRESS
+  PASSED
+  LOADING_COMPLETED
+}
+
+enum TerminalLoadingContainerSize {
+  FT20
+  FT40
+}
+
+model TerminalLoading {
+  id String @id @default(cuid())
+
+  // Keep a name snapshot for historical records. clientId is optional
+  // so a loading record can still be created for a walk-in/manual client.
+  clientId   String?
+  clientName String
+
+  loadingDate DateTime @default(now())
+
+  // Closing a loading record prevents new truck items from being added.
+  isClosed Boolean   @default(false)
+  closedAt DateTime?
+
+  createdById String?
+  closedById  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client    Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdBy User?   @relation("TerminalLoadingCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  closedBy  User?   @relation("TerminalLoadingCloser", fields: [closedById], references: [id], onDelete: SetNull)
+
+  items     TerminalLoadingItem[]
+  documents Document[]
+
+  @@index([clientId])
+  @@index([loadingDate])
+  @@index([isClosed])
+  @@index([createdById])
+  @@index([closedById])
+}
+
+// One item represents one truck/load entry.
+model TerminalLoadingItem {
+  id                String @id @default(cuid())
+  terminalLoadingId String
+
+  // When selected from the database, save shipmentId and its shipmentNumber.
+  // When manually entered, shipmentId remains null and shipmentNumber is saved.
+  shipmentId     String?
+  shipmentNumber String
+
+  // Matches the truck plate fields used elsewhere in the project.
+  frontPlateNumber String?
+  backPlateNumber  String?
+
+  status  TerminalLoadingItemStatus @default(PENDING)
+  remarks String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  terminalLoading TerminalLoading @relation(fields: [terminalLoadingId], references: [id], onDelete: Cascade)
+  shipment        Shipment?       @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+
+  // Each row here represents one container carried by this truck.
+  containers TerminalLoadingContainer[]
+  documents  Document[]
+
+  @@index([terminalLoadingId])
+  @@index([shipmentId])
+  @@index([shipmentNumber])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Separate child rows let the system calculate the total feet on a truck
+// reliably, including combinations such as 40 + 20 + 20.
+model TerminalLoadingContainer {
+  id                    String @id @default(cuid())
+  terminalLoadingItemId String
+
+  // Optional link to an existing container. The snapshot number still works
+  // when the container is entered manually or the linked record is removed.
+  containerId     String?
+  containerNumber String?
+  size            TerminalLoadingContainerSize
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  terminalLoadingItem TerminalLoadingItem @relation(fields: [terminalLoadingItemId], references: [id], onDelete: Cascade)
+  container           Container?          @relation(fields: [containerId], references: [id], onDelete: SetNull)
+
+  @@index([terminalLoadingItemId])
+  @@index([containerId])
+  @@index([containerNumber])
+  @@index([size])
+}
+
+// ============================================================
+// ADD THESE INVERSE RELATION FIELDS TO YOUR EXISTING MODELS.
+// Do not create duplicate model definitions.
+// ============================================================
+
+// 
+
+// In Container, replace the old gateMovements relation with:
+// 
+
+model GateMovement {
+  id String @id @default(cuid())
+
+  clientId   String?
+  clientName String
+  gateDate   DateTime @default(now())
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client    Client?            @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  items     GateMovementItem[]
+  documents Document[]
+
+  @@index([clientId])
+  @@index([gateDate])
+  @@index([createdAt])
+}
+
+model GateMovementItem {
+  id             String @id @default(cuid())
+  gateMovementId String
+
+  itemDate DateTime @default(now())
+
+  containerId     String?
+  containerNumber String
+  yardStoreNumber String?
+
+  truckFrontPlate String
+  truckBackPlate  String
+
+  gateType GateType
+  status   GateMovementStatus @default(PENDING)
+
+  crossedAt DateTime?
+  clearedAt DateTime?
+  notes     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  gateMovement GateMovement @relation(fields: [gateMovementId], references: [id], onDelete: Cascade)
+  container    Container?   @relation(fields: [containerId], references: [id], onDelete: SetNull)
+
+  @@index([gateMovementId])
+  @@index([containerId])
+  @@index([containerNumber])
+  @@index([gateType])
+  @@index([status])
+  @@index([itemDate])
+  @@index([createdAt])
+}
+
+// Keep the existing Document relation to GateMovement for parent-level files:
+// gateMovementId String?
+// gateMovement   GateMovement? @relation(fields: [gateMovementId], references: [id], onDelete: Cascade)

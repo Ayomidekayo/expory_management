@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,14 +18,10 @@ import FormActions from "./sections/FormActions";
 
 interface Props {
   defaultValues?: Partial<CreateDocumentInput>;
-
   isEditing?: boolean;
-
   loading?: boolean;
 
-  onSubmit: (
-    values: CreateDocumentInput
-  ) => void;
+  onSubmit: (values: CreateDocumentInput) => void;
 }
 
 export default function DocumentForm({
@@ -33,147 +30,170 @@ export default function DocumentForm({
   loading = false,
   onSubmit,
 }: Props) {
-  const form =
-    useForm<CreateDocumentInput>({
-      resolver: zodResolver(
-        createDocumentSchema
-      ),
+  /*
+  =====================================
+  FORM INITIALIZATION
+  =====================================
+  */
 
-      mode: "onChange",
+  const form = useForm<CreateDocumentInput>({
+    resolver: zodResolver(createDocumentSchema),
+    mode: "onChange",
 
     defaultValues: {
-  type: "OTHER",
-  attachTo: "SHIPMENT",
+      type: "OTHER",
+      attachTo: "SHIPMENT",
 
-  exporterId: "",
-  clientId: "",
-  consigneeId: "",
+      exporterId: "",
+      clientId: "",
+      consigneeId: "",
 
-  allocationId: "",
-  shipmentId: "",
-  containerId: "",
-  packingListId: "",
-  transitId: "",
-  invoiceId: "",
+      allocationId: "",
+      shipmentId: "",
+      containerId: "",
+      packingListId: "",
+      transitId: "",
+      invoiceId: "",
 
-  remarks: "",
+      // Operational records.
+      transportId: "",
+      transporterId: "",
+      gateId: "",
+      transitMovementId: "",
 
-  ...defaultValues,
-},
-    });
+      // Agent Transit records.
+      agentTransitId: "",
+      agentTransitItemId: "",
+      terminalLoadingId: "",
+      terminalLoadingItemId: "",
+      remarks: "",
+
+      ...defaultValues,
+    },
+  });
+
+  /*
+  =====================================
+  RESET FORM WHEN DEFAULT VALUES CHANGE
+  =====================================
+  */
 
   useEffect(() => {
     if (!defaultValues) return;
 
     form.reset({
-      type:
-        defaultValues.type ??
-        "OTHER",
+      type: defaultValues.type ?? "OTHER",
 
-      attachTo:
-        defaultValues.attachTo ??
-        "SHIPMENT",
+      attachTo: defaultValues.attachTo ?? "SHIPMENT",
 
-      allocationId:
-        defaultValues.allocationId ??
-        "",
+      // Existing records.
+      allocationId: defaultValues.allocationId ?? "",
+      shipmentId: defaultValues.shipmentId ?? "",
+      exporterId: defaultValues.exporterId ?? "",
+      clientId: defaultValues.clientId ?? "",
+      consigneeId: defaultValues.consigneeId ?? "",
+      containerId: defaultValues.containerId ?? "",
+      packingListId: defaultValues.packingListId ?? "",
+      transitId: defaultValues.transitId ?? "",
+      invoiceId: defaultValues.invoiceId ?? "",
 
-      shipmentId:
-        defaultValues.shipmentId ??
-        "",
-exporterId:
-  defaultValues.exporterId ?? "",
+      // Operational records.
+      transportId: defaultValues.transportId ?? "",
+      transporterId: defaultValues.transporterId ?? "",
+      gateId: defaultValues.gateId ?? "",
+      transitMovementId: defaultValues.transitMovementId ?? "",
 
-clientId:
-  defaultValues.clientId ?? "",
+      // Agent Transit records.
+      agentTransitId: defaultValues.agentTransitId ?? "",
+      agentTransitItemId: defaultValues.agentTransitItemId ?? "",
+      terminalLoadingId: defaultValues.terminalLoadingId ?? "",
+      terminalLoadingItemId: defaultValues.terminalLoadingItemId ?? "",
 
-consigneeId:
-  defaultValues.consigneeId ?? "",
-      containerId:
-        defaultValues.containerId ??
-        "",
+      remarks: defaultValues.remarks ?? "",
 
-      packingListId:
-        defaultValues.packingListId ??
-        "",
-
-      transitId:
-        defaultValues.transitId ??
-        "",
-
-      invoiceId:
-        defaultValues.invoiceId ??
-        "",
-
-      remarks:
-        defaultValues.remarks ??
-        "",
+      // Preserve other supplied form values.
+      ...(defaultValues.file
+        ? { file: defaultValues.file }
+        : {}),
     });
   }, [defaultValues, form]);
-const exporterId =
-  form.watch("exporterId");
 
-const clientId =
-  form.watch("clientId");
+  /*
+  =====================================
+  WATCH ATTACHMENT FIELDS
+  =====================================
+  */
 
-const consigneeId =
-  form.watch("consigneeId");
+  const exporterId = form.watch("exporterId");
+  const clientId = form.watch("clientId");
+  const consigneeId = form.watch("consigneeId");
 
-  const allocationId =
-    form.watch("allocationId");
+  const allocationId = form.watch("allocationId");
+  const shipmentId = form.watch("shipmentId");
+  const containerId = form.watch("containerId");
+  const packingListId = form.watch("packingListId");
+  const invoiceId = form.watch("invoiceId");
+  const transitId = form.watch("transitId");
 
-  const shipmentId =
-    form.watch("shipmentId");
+  // Operational records.
+  const transportId = form.watch("transportId");
+  const transporterId = form.watch("transporterId");
+  const gateId = form.watch("gateId");
+  const transitMovementId = form.watch("transitMovementId");
 
-  const containerId =
-    form.watch("containerId");
+  // Agent Transit records.
+  const agentTransitId = form.watch("agentTransitId");
+  const agentTransitItemId = form.watch("agentTransitItemId");
 
-  const packingListId =
-    form.watch("packingListId");
+  /*
+  =====================================
+  CHECK WHETHER OPENED FROM DETAILS
+  =====================================
 
-  const invoiceId =
-    form.watch("invoiceId");
+  When a user comes from a record details
+  page, they should not have to select the
+  related record again.
+  */
 
-  const transitId =
-    form.watch("transitId");
+  const openedFromDetails = Boolean(
+    exporterId ||
+    clientId ||
+    consigneeId ||
+    allocationId ||
+    shipmentId ||
+    containerId ||
+    packingListId ||
+    invoiceId ||
+    transitId ||
+    transportId ||
+    transporterId ||
+    gateId ||
+    transitMovementId ||
+    agentTransitId ||
+    agentTransitItemId
+  );
 
-  const openedFromDetails =
-
-   !!exporterId ||
-  !!clientId ||
-  !!consigneeId ||
-    !!allocationId ||
-    !!shipmentId ||
-    !!containerId ||
-    !!packingListId ||
-    !!invoiceId ||
-    !!transitId;
+  /*
+  =====================================
+  RENDER
+  =====================================
+  */
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(
-          onSubmit
-        )}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-8"
       >
-        <DocumentInformation
-          form={form}
-        />
+        <DocumentInformation form={form} />
 
         {!openedFromDetails && (
-          <RelatedRecordInformation
-            form={form}
-          />
+          <RelatedRecordInformation form={form} />
         )}
 
-        <FileUploadSection
-          form={form}
-        />
+        <FileUploadSection form={form} />
 
-        <RemarksSection
-          form={form}
-        />
+        <RemarksSection form={form} />
 
         <FormActions
           loading={loading}

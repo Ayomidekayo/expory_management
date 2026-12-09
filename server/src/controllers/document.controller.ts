@@ -1,3 +1,4 @@
+
 import {
   Request,
   Response,
@@ -26,44 +27,63 @@ class DocumentController {
   =====================================
   */
 
-async create(
-  req: Request,
-  res: Response,
-  next: NextFunction
-) {
-  try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "Please upload a document.",
+  async create(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      // Multer stores the uploaded file in req.file.
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "Please upload a document.",
+        });
+      }
+
+      // Ensure the uploaded file has a buffer.
+      if (!req.file.buffer) {
+        return res.status(400).json({
+          success: false,
+          message: "Unable to read the uploaded file.",
+        });
+      }
+
+      /*
+       * Convert Multer's file object into a native File.
+       * Your Zod schema expects a File, not a Multer file object.
+       */
+      const uploadedFile = new File(
+        [new Uint8Array(req.file.buffer)],
+        req.file.originalname,
+        {
+          type:
+            req.file.mimetype ||
+            "application/octet-stream",
+        }
+      );
+
+      // Include the actual file in the validation payload.
+      const body = createDocumentSchema.parse({
+        ...req.body,
+        file: uploadedFile,
       });
-    }
 
-    console.log("========== DOCUMENT UPLOAD ==========");
-    console.log("BODY:", req.body);
-    console.log("FILE:", req.file);
-    console.log("=====================================");
-
-    const body =
-      createDocumentSchema.parse(req.body);
-
-    const document =
-      await documentService.create(
+      // Keep the existing service signature.
+      const document = await documentService.create(
         req.file,
         body
       );
 
-    return res.status(201).json({
-      success: true,
-      message:
-        "Document uploaded successfully.",
-      data: document,
-    });
-  } catch (error) {
-    console.error(error);
-    next(error);
+      return res.status(201).json({
+        success: true,
+        message: "Document uploaded successfully.",
+        data: document,
+      });
+    } catch (error) {
+      next(error);
+    }
   }
-}
 
   /*
   =====================================
@@ -77,13 +97,11 @@ async create(
     next: NextFunction
   ) {
     try {
-      const query =
-        DocumentQueryDto.parse(req.query);
+      const query = DocumentQueryDto.parse(req.query);
 
-      const result =
-        await documentService.findAll(
-          query
-        );
+      const result = await documentService.findAll(
+        query
+      );
 
       return res.status(200).json({
         success: true,
@@ -106,10 +124,9 @@ async create(
     next: NextFunction
   ) {
     try {
-      const document =
-        await documentService.findById(
-          req.params.id
-        );
+      const document = await documentService.findById(
+        req.params.id
+      );
 
       return res.status(200).json({
         success: true,
@@ -132,19 +149,18 @@ async create(
     next: NextFunction
   ) {
     try {
-      const body =
-        updateDocumentSchema.parse(req.body);
+      const body = updateDocumentSchema.parse(
+        req.body
+      );
 
-      const document =
-        await documentService.update(
-          req.params.id,
-          body
-        );
+      const document = await documentService.update(
+        req.params.id,
+        body
+      );
 
       return res.status(200).json({
         success: true,
-        message:
-          "Document updated successfully.",
+        message: "Document updated successfully.",
         data: document,
       });
     } catch (error) {
@@ -170,8 +186,7 @@ async create(
 
       return res.status(200).json({
         success: true,
-        message:
-          "Document deleted successfully.",
+        message: "Document deleted successfully.",
       });
     } catch (error) {
       next(error);

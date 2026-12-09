@@ -14,8 +14,9 @@ import {
 } from '../validations/transit-movement-column-lock.validation'
 
 import { createTransitMovementPaymentSchema } from '../validations/transit-movement-payment.validation'
+import transitMovementService from '../services/transit-movement.service'
 
-import transitMovementService from '../types/transit-movement.service'
+
 
 /* ===========================================
    TRANSIT MOVEMENT CONTROLLER
@@ -118,6 +119,20 @@ class TransitMovementController {
 
       const movement = await transitMovementService.findById(id)
 
+
+console.log("========== TRANSIT MOVEMENT DOCUMENT CHECK ==========");
+console.log("Movement ID:", movement.id);
+console.log("Movement Number:", movement.transitNumber);
+console.log("Documents Count:", movement.documents?.length ?? 0);
+console.log(
+  "Documents:",
+  movement.documents?.map((doc) => ({
+    id: doc.id,
+    fileName: doc.fileName,
+    transitMovementId: doc.transitMovementId,
+  })),
+);
+console.log("====================================================");
       res.status(200).json({
         success: true,
         message: 'Transit Movement retrieved successfully.',

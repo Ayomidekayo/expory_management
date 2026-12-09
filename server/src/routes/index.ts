@@ -31,7 +31,8 @@ import transportRoutes from "./transport.routes";
 import transitMovementRoutes from "./transit-movement.routes";
 import transporterRoutes from "./transporter.routes";
 
-
+import agentRoutes from "./agent-transit.routes";
+import terminalLoadingRoutes from "./terminal-loading.routes";
 const router = Router();
 
 router.use("/auth", authRoutes);
@@ -77,6 +78,10 @@ router.use(
   "/gate-movements",
   gateMovementRoutes
 );
+
+
+router.use("/agent-transits", agentRoutes);
+router.use("/terminal-loadings", terminalLoadingRoutes);
 // ==========================================
 // QUOTATION MANAGEMENT
 // ==========================================

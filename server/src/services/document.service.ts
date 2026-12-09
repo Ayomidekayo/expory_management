@@ -72,6 +72,14 @@ class DocumentService {
 
        clientId: data.clientId,
        consigneeId: data.consigneeId,
+        transportId: data.transportId,
+        transporterId: data.transporterId,
+        transitMovementId:  data.transitMovementId,
+        gateMovementId: data.gateMovementId,
+        terminalLoadingId: data.terminalLoadingId,
+        terminalLoadingItemId: data.terminalLoadingItemId,
+        agentTransitId: data.agentTransitId,
+        agentTransitItemId: data.agentTransitItemId,
       }
 
      

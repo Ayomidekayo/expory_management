@@ -155,3 +155,33 @@ export const submitExporterQuote = async (
 
   return response.data;
 };
+
+// ==============================
+// AGENT REGISTRATION
+// ==============================
+
+export const registerAgent = async (
+  data: RegisterExporterDto
+): Promise<RegisterApiResponse> => {
+  const response = await api.post<RegisterApiResponse>(
+    "/auth/register/agent",
+    data
+  );
+
+  return response.data;
+};
+
+// ==============================
+// AGENT LOGIN
+// ==============================
+
+export const loginAgent = async (
+  data: LoginDto
+): Promise<AuthResponse> => {
+  const response = await api.post<LoginApiResponse>(
+    "/auth/login/agent",
+    data
+  );
+
+  return response.data.data;
+};

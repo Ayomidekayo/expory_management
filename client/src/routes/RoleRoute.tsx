@@ -1,20 +1,22 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/auth.store";
+import { getHomePathForRole, getLoginPathForPath } from "../utils/auto-routes";
+
 
 interface Props {
   roles: string[];
 }
 
 const RoleRoute = ({ roles }: Props) => {
-  const user = useAuthStore(
-    (state) => state.user
-  );
+  const user = useAuthStore((state) => state.user);
+  const location = useLocation();
 
   if (!user) {
     return (
       <Navigate
-        to="/login"
+        to={getLoginPathForPath(location.pathname)}
         replace
+        state={{ from: location }}
       />
     );
   }
@@ -22,8 +24,9 @@ const RoleRoute = ({ roles }: Props) => {
   if (!roles.includes(user.role)) {
     return (
       <Navigate
-        to="/dashboard"
+        to={getHomePathForRole(user.role)}
         replace
+        state={{ from: location, denied: true }}
       />
     );
   }

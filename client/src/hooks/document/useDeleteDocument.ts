@@ -23,11 +23,44 @@ export function useDeleteDocument() {
         queryKey: ["allocation"],
       });
 
-      
 
-queryClient.invalidateQueries({
-        queryKey: ["alllocations"],
+      queryClient.invalidateQueries({
+        queryKey: ["gate_Movement"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["gateMovements"],
+      });
+      
+      queryClient.invalidateQueries({
+        queryKey: ["transit_Movement"],
+
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["transit_Movements"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["transporters"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["transporter"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["transport"],
+      });
+queryClient.invalidateQueries({
+        queryKey: ["transports"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["terminalLoading"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["terminalLoadings"],
+      });
+
       queryClient.invalidateQueries({
         queryKey: ["shipment"],
       });

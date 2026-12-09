@@ -417,7 +417,16 @@ exports.Prisma.DocumentScalarFieldEnum = {
   exporterId: 'exporterId',
   consigneeId: 'consigneeId',
   uploadedAt: 'uploadedAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  agentTransitId: 'agentTransitId',
+  agentTransitItemId: 'agentTransitItemId',
+  transportId: 'transportId',
+  transporterId: 'transporterId',
+  transitMovementId: 'transitMovementId',
+  gateMovementId: 'gateMovementId',
+  uploadedById: 'uploadedById',
+  terminalLoadingId: 'terminalLoadingId',
+  terminalLoadingItemId: 'terminalLoadingItemId'
 };
 
 exports.Prisma.UserPermissionScalarFieldEnum = {
@@ -435,22 +444,6 @@ exports.Prisma.InvoicePaymentScalarFieldEnum = {
   paymentDate: 'paymentDate',
   paymentMethod: 'paymentMethod',
   reference: 'reference',
-  notes: 'notes',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.GateMovementScalarFieldEnum = {
-  id: 'id',
-  containerId: 'containerId',
-  containerNumber: 'containerNumber',
-  yardStoreNumber: 'yardStoreNumber',
-  truckFrontPlate: 'truckFrontPlate',
-  truckBackPlate: 'truckBackPlate',
-  gateType: 'gateType',
-  status: 'status',
-  crossedAt: 'crossedAt',
-  clearedAt: 'clearedAt',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -922,6 +915,155 @@ exports.Prisma.TransporterPaymentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AgentTransitScalarFieldEnum = {
+  id: 'id',
+  ownerName: 'ownerName',
+  agentId: 'agentId',
+  transitDate: 'transitDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AgentTransitItemScalarFieldEnum = {
+  id: 'id',
+  goodsName: 'goodsName',
+  agentTransitId: 'agentTransitId',
+  transitNumber: 'transitNumber',
+  itemType: 'itemType',
+  itemDate: 'itemDate',
+  goodsDescription: 'goodsDescription',
+  containerId: 'containerId',
+  containerName: 'containerName',
+  containerNumber: 'containerNumber',
+  sealNumber: 'sealNumber',
+  containerType: 'containerType',
+  containerSize: 'containerSize',
+  truckName: 'truckName',
+  frontPlateNumber: 'frontPlateNumber',
+  backPlateNumber: 'backPlateNumber',
+  origin: 'origin',
+  destination: 'destination',
+  transportMode: 'transportMode',
+  transporter: 'transporter',
+  transitInvoice: 'transitInvoice',
+  agentNumber: 'agentNumber',
+  quantity: 'quantity',
+  description: 'description',
+  unitPrice: 'unitPrice',
+  totalPrice: 'totalPrice',
+  currency: 'currency',
+  paymentStatus: 'paymentStatus',
+  isLocked: 'isLocked',
+  lockedAt: 'lockedAt',
+  lockedById: 'lockedById',
+  lockSource: 'lockSource',
+  lockReason: 'lockReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AgentTransitPaymentScalarFieldEnum = {
+  id: 'id',
+  agentTransitItemId: 'agentTransitItemId',
+  recordedById: 'recordedById',
+  amount: 'amount',
+  paymentType: 'paymentType',
+  paymentDate: 'paymentDate',
+  paymentMethod: 'paymentMethod',
+  reference: 'reference',
+  description: 'description',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AgentTransitItemLockEventScalarFieldEnum = {
+  id: 'id',
+  agentTransitItemId: 'agentTransitItemId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  reason: 'reason',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AgentTransitItemEditRequestScalarFieldEnum = {
+  id: 'id',
+  agentTransitItemId: 'agentTransitItemId',
+  requestedById: 'requestedById',
+  reviewedById: 'reviewedById',
+  requestedChanges: 'requestedChanges',
+  reason: 'reason',
+  status: 'status',
+  reviewerNote: 'reviewerNote',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TerminalLoadingScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  clientName: 'clientName',
+  loadingDate: 'loadingDate',
+  isClosed: 'isClosed',
+  closedAt: 'closedAt',
+  createdById: 'createdById',
+  closedById: 'closedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TerminalLoadingItemScalarFieldEnum = {
+  id: 'id',
+  terminalLoadingId: 'terminalLoadingId',
+  shipmentId: 'shipmentId',
+  shipmentNumber: 'shipmentNumber',
+  frontPlateNumber: 'frontPlateNumber',
+  backPlateNumber: 'backPlateNumber',
+  status: 'status',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TerminalLoadingContainerScalarFieldEnum = {
+  id: 'id',
+  terminalLoadingItemId: 'terminalLoadingItemId',
+  containerId: 'containerId',
+  containerNumber: 'containerNumber',
+  size: 'size',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GateMovementScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  clientName: 'clientName',
+  gateDate: 'gateDate',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GateMovementItemScalarFieldEnum = {
+  id: 'id',
+  gateMovementId: 'gateMovementId',
+  itemDate: 'itemDate',
+  containerId: 'containerId',
+  containerNumber: 'containerNumber',
+  yardStoreNumber: 'yardStoreNumber',
+  truckFrontPlate: 'truckFrontPlate',
+  truckBackPlate: 'truckBackPlate',
+  gateType: 'gateType',
+  status: 'status',
+  crossedAt: 'crossedAt',
+  clearedAt: 'clearedAt',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -929,6 +1071,10 @@ exports.Prisma.SortOrder = {
 
 exports.Prisma.NullableJsonNullValueInput = {
   DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
   JsonNull: Prisma.JsonNull
 };
 
@@ -953,7 +1099,8 @@ exports.Role = exports.$Enums.Role = {
   STAFF: 'STAFF',
   OFFICER: 'OFFICER',
   VIEWER: 'VIEWER',
-  EXPORTER: 'EXPORTER'
+  EXPORTER: 'EXPORTER',
+  AGENT: 'AGENT'
 };
 
 exports.DocumentType = exports.$Enums.DocumentType = {
@@ -997,6 +1144,20 @@ exports.Currency = exports.$Enums.Currency = {
   NGN: 'NGN',
   USD: 'USD',
   EUR: 'EUR',
+  GBP: 'GBP',
+  GHS: 'GHS',
+  XOF: 'XOF',
+  XAF: 'XAF',
+  CNY: 'CNY',
+  AED: 'AED',
+  ZAR: 'ZAR',
+  CAD: 'CAD',
+  AUD: 'AUD',
+  JPY: 'JPY',
+  CHF: 'CHF',
+  INR: 'INR',
+  KES: 'KES',
+  SAR: 'SAR',
   CFA: 'CFA'
 };
 
@@ -1171,19 +1332,29 @@ exports.Permission = exports.$Enums.Permission = {
   LOCK_TRANSIT_MOVEMENT_ITEMS: 'LOCK_TRANSIT_MOVEMENT_ITEMS',
   LOCK_TRANSIT_MOVEMENT_COLUMNS: 'LOCK_TRANSIT_MOVEMENT_COLUMNS',
   LOCK_TRANSPORT_ITEMS: 'LOCK_TRANSPORT_ITEMS',
-  LOCK_TRANSPORT_COLUMNS: 'LOCK_TRANSPORT_COLUMNS'
-};
-
-exports.GateType = exports.$Enums.GateType = {
-  TERMINAL_GATE: 'TERMINAL_GATE',
-  ECOWAS_GATE: 'ECOWAS_GATE'
-};
-
-exports.GateMovementStatus = exports.$Enums.GateMovementStatus = {
-  PENDING: 'PENDING',
-  CLEARED: 'CLEARED',
-  CROSSED: 'CROSSED',
-  CANCELLED: 'CANCELLED'
+  LOCK_TRANSPORT_COLUMNS: 'LOCK_TRANSPORT_COLUMNS',
+  VIEW_AGENT_TRANSITS: 'VIEW_AGENT_TRANSITS',
+  VIEW_ALL_AGENT_TRANSITS: 'VIEW_ALL_AGENT_TRANSITS',
+  CREATE_AGENT_TRANSIT: 'CREATE_AGENT_TRANSIT',
+  CREATE_AGENT_TRANSIT_ITEM: 'CREATE_AGENT_TRANSIT_ITEM',
+  EDIT_AGENT_TRANSIT: 'EDIT_AGENT_TRANSIT',
+  DELETE_AGENT_TRANSIT: 'DELETE_AGENT_TRANSIT',
+  DELETE_AGENT_TRANSIT_ITEM: 'DELETE_AGENT_TRANSIT_ITEM',
+  REQUEST_AGENT_TRANSIT_ITEM_EDIT: 'REQUEST_AGENT_TRANSIT_ITEM_EDIT',
+  REVIEW_AGENT_TRANSIT_ITEM_EDITS: 'REVIEW_AGENT_TRANSIT_ITEM_EDITS',
+  VIEW_AGENT_TRANSIT_PAYMENTS: 'VIEW_AGENT_TRANSIT_PAYMENTS',
+  MANAGE_AGENT_TRANSIT_PAYMENTS: 'MANAGE_AGENT_TRANSIT_PAYMENTS',
+  MANAGE_AGENT_TRANSIT_ITEM_LOCKS: 'MANAGE_AGENT_TRANSIT_ITEM_LOCKS',
+  UPLOAD_AGENT_TRANSIT_DOCUMENT: 'UPLOAD_AGENT_TRANSIT_DOCUMENT',
+  DELETE_AGENT_TRANSIT_DOCUMENT: 'DELETE_AGENT_TRANSIT_DOCUMENT',
+  VIEW_TERMINAL_LOADINGS: 'VIEW_TERMINAL_LOADINGS',
+  CREATE_TERMINAL_LOADING: 'CREATE_TERMINAL_LOADING',
+  EDIT_TERMINAL_LOADING: 'EDIT_TERMINAL_LOADING',
+  CLOSE_TERMINAL_LOADING: 'CLOSE_TERMINAL_LOADING',
+  CHANGE_TERMINAL_LOADING_ITEM_STATUS: 'CHANGE_TERMINAL_LOADING_ITEM_STATUS',
+  MANAGE_TERMINAL_LOADING_ITEMS: 'MANAGE_TERMINAL_LOADING_ITEMS',
+  DELETE_TERMINAL_LOADING_ITEM: 'DELETE_TERMINAL_LOADING_ITEM',
+  VIEW_TERMINAL_LOADING_ITEM_DOCUMENTS: 'VIEW_TERMINAL_LOADING_ITEM_DOCUMENTS'
 };
 
 exports.QuoteMode = exports.$Enums.QuoteMode = {
@@ -1299,6 +1470,49 @@ exports.TransporterStatus = exports.$Enums.TransporterStatus = {
   CANCELLED: 'CANCELLED'
 };
 
+exports.AgentTransitItemLockSource = exports.$Enums.AgentTransitItemLockSource = {
+  ADMIN: 'ADMIN',
+  PAYMENT_COMPLETED: 'PAYMENT_COMPLETED'
+};
+
+exports.AgentTransitItemLockAction = exports.$Enums.AgentTransitItemLockAction = {
+  LOCKED: 'LOCKED',
+  UNLOCKED: 'UNLOCKED',
+  AUTO_LOCKED: 'AUTO_LOCKED',
+  AUTO_UNLOCKED: 'AUTO_UNLOCKED'
+};
+
+exports.AgentTransitItemEditRequestStatus = exports.$Enums.AgentTransitItemEditRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.TerminalLoadingItemStatus = exports.$Enums.TerminalLoadingItemStatus = {
+  PENDING: 'PENDING',
+  LOADING_IN_PROGRESS: 'LOADING_IN_PROGRESS',
+  PASSED: 'PASSED',
+  LOADING_COMPLETED: 'LOADING_COMPLETED'
+};
+
+exports.TerminalLoadingContainerSize = exports.$Enums.TerminalLoadingContainerSize = {
+  FT20: 'FT20',
+  FT40: 'FT40'
+};
+
+exports.GateType = exports.$Enums.GateType = {
+  TERMINAL_GATE: 'TERMINAL_GATE',
+  ECOWAS_GATE: 'ECOWAS_GATE'
+};
+
+exports.GateMovementStatus = exports.$Enums.GateMovementStatus = {
+  PENDING: 'PENDING',
+  CLEARED: 'CLEARED',
+  CROSSED: 'CROSSED',
+  CANCELLED: 'CANCELLED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   AllocationDocument: 'AllocationDocument',
@@ -1316,7 +1530,6 @@ exports.Prisma.ModelName = {
   Document: 'Document',
   UserPermission: 'UserPermission',
   InvoicePayment: 'InvoicePayment',
-  GateMovement: 'GateMovement',
   RateCard: 'RateCard',
   RateComponent: 'RateComponent',
   RateCardNote: 'RateCardNote',
@@ -1346,7 +1559,17 @@ exports.Prisma.ModelName = {
   TransporterItemColumnLock: 'TransporterItemColumnLock',
   Transporter: 'Transporter',
   TransporterItem: 'TransporterItem',
-  TransporterPayment: 'TransporterPayment'
+  TransporterPayment: 'TransporterPayment',
+  AgentTransit: 'AgentTransit',
+  AgentTransitItem: 'AgentTransitItem',
+  AgentTransitPayment: 'AgentTransitPayment',
+  AgentTransitItemLockEvent: 'AgentTransitItemLockEvent',
+  AgentTransitItemEditRequest: 'AgentTransitItemEditRequest',
+  TerminalLoading: 'TerminalLoading',
+  TerminalLoadingItem: 'TerminalLoadingItem',
+  TerminalLoadingContainer: 'TerminalLoadingContainer',
+  GateMovement: 'GateMovement',
+  GateMovementItem: 'GateMovementItem'
 };
 
 /**

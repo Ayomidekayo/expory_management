@@ -4,6 +4,7 @@ import {
   Package,
   Ship,
   UserRound,
+  type LucideIcon,
 } from "lucide-react";
 
 import type { Container } from "../../types/container.type";
@@ -12,83 +13,30 @@ interface Props {
   container: Container;
 }
 
-export default function GateContainerPreview({
-  container,
-}: Props) {
-  const shipment =
-    container.shipment;
+export default function GateContainerPreview({ container }: Props) {
+  const shipment = container.shipment;
 
   return (
-    <div className="rounded-2xl border bg-muted/30 p-5">
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-          <Package className="h-5 w-5 text-primary" />
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+      <div className="mb-4 flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-slate-700">
+          <Package className="h-5 w-5" />
         </div>
-
-        <div>
-          <h3 className="font-semibold">
-            Container Information
-          </h3>
-
-          <p className="text-sm text-muted-foreground">
-            Details retrieved from the container record
-          </p>
+        <div className="min-w-0">
+          <h3 className="font-semibold text-slate-900">Container information</h3>
+          <p className="mt-0.5 text-sm text-slate-500">Details retrieved from the selected container record.</p>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <InfoItem
-          icon={Package}
-          label="Container"
-          value={
-            container.containerNumber
-          }
-        />
-
-        <InfoItem
-          icon={FileText}
-          label="Shipment"
-          value={
-            shipment?.shipmentNumber
-          }
-        />
-
-        <InfoItem
-          icon={Building2}
-          label="Client"
-          value={
-            shipment?.client
-              ?.companyName
-          }
-        />
-
-        <InfoItem
-          icon={UserRound}
-          label="Exporter"
-          value={
-            shipment?.exporter
-              ?.name
-          }
-        />
-
-        <InfoItem
-          icon={UserRound}
-          label="Consignee"
-          value={
-            shipment?.consignee
-              ?.name
-          }
-        />
-
-        <InfoItem
-          icon={Ship}
-          label="Shipping Line"
-          value={
-            container.shippingLine
-          }
-        />
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <InfoItem icon={Package} label="Container" value={container.containerNumber} />
+        <InfoItem icon={FileText} label="Shipment" value={shipment?.shipmentNumber} />
+        <InfoItem icon={Building2} label="Client" value={shipment?.client?.companyName} />
+        <InfoItem icon={UserRound} label="Exporter" value={shipment?.exporter?.name} />
+        <InfoItem icon={UserRound} label="Consignee" value={shipment?.consignee?.name} />
+        <InfoItem icon={Ship} label="Shipping line" value={container.shippingLine} />
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -97,21 +45,17 @@ function InfoItem({
   label,
   value,
 }: {
-  icon: React.ElementType;
+  icon: LucideIcon;
   label: string;
   value?: string | null;
 }) {
   return (
-    <div className="rounded-xl border bg-background p-4">
-      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        <Icon className="h-4 w-4" />
-
-        {label}
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+        <Icon className="h-4 w-4 shrink-0" />
+        <span>{label}</span>
       </div>
-
-      <p className="mt-2 truncate font-medium">
-        {value || "—"}
-      </p>
+      <p className="mt-2 break-words text-sm font-semibold text-slate-900">{value || "—"}</p>
     </div>
   );
 }

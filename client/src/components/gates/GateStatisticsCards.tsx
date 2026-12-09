@@ -2,24 +2,27 @@ import {
   CheckCircle2,
   Clock3,
   DoorOpen,
+  PackageCheck,
   Route,
+  XCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
-import type { GateStatistics } from "../../api/gate-movement.api";
+import type { GateMovementStatistics } from "../../api/gate-movement.api";
 
 interface Props {
-  statistics?: GateStatistics;
+  /** Pass statisticsResponse?.data from useGateStatistics(). */
+  statistics?: GateMovementStatistics;
   isLoading?: boolean;
 }
 
 export default function GateStatisticsCards({
   statistics,
-  isLoading,
+  isLoading = false,
 }: Props) {
   const cards = [
     {
-      label: "Total Movements",
+      label: "Client Records",
       value: statistics?.total ?? 0,
       icon: Route,
       iconBg: "bg-blue-50 dark:bg-blue-500/10",
@@ -28,7 +31,16 @@ export default function GateStatisticsCards({
       valueColor: "text-slate-900 dark:text-white",
     },
     {
-      label: "Pending",
+      label: "Total Gate Entries",
+      value: statistics?.totalItems ?? 0,
+      icon: PackageCheck,
+      iconBg: "bg-indigo-50 dark:bg-indigo-500/10",
+      iconColor: "text-indigo-600 dark:text-indigo-400",
+      accent: "from-indigo-500 to-blue-400",
+      valueColor: "text-indigo-700 dark:text-indigo-400",
+    },
+    {
+      label: "Pending Entries",
       value: statistics?.pending ?? 0,
       icon: Clock3,
       iconBg: "bg-amber-50 dark:bg-amber-500/10",
@@ -37,7 +49,7 @@ export default function GateStatisticsCards({
       valueColor: "text-amber-700 dark:text-amber-400",
     },
     {
-      label: "Cleared",
+      label: "Cleared Entries",
       value: statistics?.cleared ?? 0,
       icon: CheckCircle2,
       iconBg: "bg-emerald-50 dark:bg-emerald-500/10",
@@ -46,7 +58,7 @@ export default function GateStatisticsCards({
       valueColor: "text-emerald-700 dark:text-emerald-400",
     },
     {
-      label: "Crossed",
+      label: "Crossed Entries",
       value: statistics?.crossed ?? 0,
       icon: DoorOpen,
       iconBg: "bg-violet-50 dark:bg-violet-500/10",
@@ -55,95 +67,72 @@ export default function GateStatisticsCards({
       valueColor: "text-violet-700 dark:text-violet-400",
     },
     {
-      label: "Terminal Gate",
-      value: statistics?.terminalGate ?? 0,
-      icon: Route,
-      iconBg: "bg-indigo-50 dark:bg-indigo-500/10",
-      iconColor: "text-indigo-600 dark:text-indigo-400",
-      accent: "from-indigo-500 to-blue-400",
-      valueColor: "text-indigo-700 dark:text-indigo-400",
-    },
-    {
-      label: "ECOWAS Gate",
-      value: statistics?.ecowasGate ?? 0,
-      icon: Route,
+      label: "Cancelled Entries",
+      value: statistics?.cancelled ?? 0,
+      icon: XCircle,
       iconBg: "bg-rose-50 dark:bg-rose-500/10",
       iconColor: "text-rose-600 dark:text-rose-400",
       accent: "from-rose-500 to-pink-400",
       valueColor: "text-rose-700 dark:text-rose-400",
     },
+    {
+      label: "Terminal Gate Entries",
+      value: statistics?.terminalGate ?? 0,
+      icon: Route,
+      iconBg: "bg-sky-50 dark:bg-sky-500/10",
+      iconColor: "text-sky-600 dark:text-sky-400",
+      accent: "from-sky-500 to-cyan-400",
+      valueColor: "text-sky-700 dark:text-sky-400",
+    },
+    {
+      label: "ECOWAS Gate Entries",
+      value: statistics?.ecowasGate ?? 0,
+      icon: Route,
+      iconBg: "bg-pink-50 dark:bg-pink-500/10",
+      iconColor: "text-pink-600 dark:text-pink-400",
+      accent: "from-pink-500 to-rose-400",
+      valueColor: "text-pink-700 dark:text-pink-400",
+    },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((card, index) => {
         const Icon = card.icon;
 
         return (
           <motion.div
             key={card.label}
-            initial={{
-              opacity: 0,
-              y: 18,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.45,
-              delay: index * 0.07,
+              duration: 0.4,
+              delay: index * 0.045,
               ease: "easeOut",
             }}
-            whileHover={{
-              y: -5,
-              transition: {
-                duration: 0.2,
-              },
-            }}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+            whileHover={{ y: -4, transition: { duration: 0.2 } }}
+            className="group relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
           >
-            {/* Gradient Accent */}
             <div
               className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${card.accent}`}
             />
-
-            {/* Background Glow */}
             <div
               className={`pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-gradient-to-br ${card.accent} opacity-[0.06] blur-2xl transition-all duration-500 group-hover:scale-150 group-hover:opacity-[0.12]`}
             />
 
             <div className="relative flex items-center justify-between gap-4">
-              {/* Content */}
               <div className="min-w-0">
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   {card.label}
                 </p>
 
                 {isLoading ? (
-                  <motion.div
-                    initial={{ opacity: 0.5 }}
-                    animate={{ opacity: [0.5, 1, 0.5] }}
-                    transition={{
-                      duration: 1.4,
-                      repeat: Infinity,
-                    }}
-                    className="mt-3 h-8 w-16 rounded-lg bg-slate-200 dark:bg-slate-700"
-                  />
+                  <div className="mt-3 h-8 w-16 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700" />
                 ) : (
                   <motion.p
-                    initial={{
-                      opacity: 0,
-                      scale: 0.9,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    transition={{
-                      duration: 0.35,
-                      delay: index * 0.07 + 0.15,
-                    }}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3, delay: index * 0.045 + 0.1 }}
                     className={`mt-2 text-3xl font-bold tracking-tight ${card.valueColor}`}
                   >
                     {card.value.toLocaleString()}
@@ -151,39 +140,26 @@ export default function GateStatisticsCards({
                 )}
               </div>
 
-              {/* Icon */}
               <motion.div
-                whileHover={{
-                  scale: 1.08,
-                  rotate: 3,
-                }}
-                transition={{
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 15,
-                }}
+                whileHover={{ scale: 1.08, rotate: 3 }}
+                transition={{ type: "spring", stiffness: 300, damping: 15 }}
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${card.iconBg} ${card.iconColor}`}
               >
                 <Icon size={21} strokeWidth={2} />
               </motion.div>
             </div>
 
-            {/* Bottom Accent */}
-            <div className="relative mt-5">
-              <div className="h-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{
-                    width: isLoading ? "0%" : "100%",
-                  }}
-                  transition={{
-                    duration: 0.8,
-                    delay: index * 0.07 + 0.25,
-                    ease: "easeOut",
-                  }}
-                  className={`h-full rounded-full bg-gradient-to-r ${card.accent} opacity-70`}
-                />
-              </div>
+            <div className="relative mt-5 h-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: isLoading ? "0%" : "100%" }}
+                transition={{
+                  duration: 0.7,
+                  delay: index * 0.045 + 0.2,
+                  ease: "easeOut",
+                }}
+                className={`h-full rounded-full bg-gradient-to-r ${card.accent} opacity-70`}
+              />
             </div>
           </motion.div>
         );
