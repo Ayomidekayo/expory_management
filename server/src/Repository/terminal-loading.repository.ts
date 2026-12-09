@@ -63,6 +63,76 @@ export type TerminalLoadingDetails = Prisma.TerminalLoadingGetPayload<{
   include: typeof detailsInclude;
 }>;
 
+type TerminalLoadingSize = "FT20" | "FT40";
+type MasterContainerSize = "FT20" | "FT40" | "FT40_HC" | "FT45";
+
+/**
+ * TerminalLoadingContainerSize stores nominal length only (20 ft or 40 ft).
+ * A 40 ft high-cube container is still 40 ft long. The current terminal-
+ * loading schema does not support 45 ft containers, so reject those clearly
+ * rather than silently recording the wrong length.
+ */
+function toTerminalLoadingSize(size: MasterContainerSize): TerminalLoadingSize {
+  switch (size) {
+    case "FT20":
+      return "FT20";
+    case "FT40":
+    case "FT40_HC":
+      return "FT40";
+    case "FT45":
+      throw new Error("TERMINAL_LOADING_45_FOOT_CONTAINER_NOT_SUPPORTED");
+    default: {
+      const exhaustiveCheck: never = size;
+      throw new Error(`UNSUPPORTED_CONTAINER_SIZE: ${exhaustiveCheck}`);
+    }
+  }
+}
+
+/**
+ * Resolve the required loading-container size before writing nested records.
+ * Existing containers inherit their size from the master Container record;
+ * manually entered containers must provide a size in the request.
+ */
+async function resolveTerminalLoadingContainers(
+  tx: Prisma.TransactionClient,
+  containers: CreateTerminalLoadingItemDto["containers"],
+): Promise<Array<{
+  containerId: string | null;
+  containerNumber: string | null;
+  size: "FT20" | "FT40";
+}>> {
+  return Promise.all(
+    containers.map(async (container) => {
+      let size = container.size;
+
+      if (container.containerId) {
+        const linkedContainer = await tx.container.findUnique({
+          where: { id: container.containerId },
+          select: { containerSize: true },
+        });
+
+        if (!linkedContainer) {
+          throw new Error("CONTAINER_NOT_FOUND");
+        }
+
+        // The master Container record is the source of truth for a
+        // previously registered container's size.
+        size = toTerminalLoadingSize(linkedContainer.containerSize);
+      }
+
+      if (size !== "FT20" && size !== "FT40") {
+        throw new Error("TERMINAL_LOADING_CONTAINER_SIZE_REQUIRED");
+      }
+
+      return {
+        containerId: container.containerId ?? null,
+        containerNumber: container.containerNumber ?? null,
+        size,
+      };
+    }),
+  );
+}
+
 export const terminalLoadingRepository = {
   async findClient(clientId: string) {
     return prisma.client.findUnique({
@@ -253,7 +323,7 @@ export const terminalLoadingRepository = {
 
   async createItem(
     terminalLoadingId: string,
-    data: CreateTerminalLoadingItemDto & { shipmentNumber: string; containers: Array<{ containerId?: string | null; containerNumber?: string | null; size: "FT20" | "FT40" }> },
+    data: CreateTerminalLoadingItemDto & { shipmentNumber: string },
   ) {
     return prisma.$transaction(async (tx) => {
       const parent = await tx.terminalLoading.findUnique({
@@ -262,6 +332,8 @@ export const terminalLoadingRepository = {
       });
       if (!parent) throw new Error("TERMINAL_LOADING_NOT_FOUND");
       if (parent.isClosed) throw new Error("TERMINAL_LOADING_CLOSED");
+
+      const containers = await resolveTerminalLoadingContainers(tx, data.containers);
 
       return tx.terminalLoadingItem.create({
         data: {
@@ -272,11 +344,7 @@ export const terminalLoadingRepository = {
           backPlateNumber: data.backPlateNumber ?? null,
           remarks: data.remarks ?? null,
           containers: {
-            create: data.containers.map((container) => ({
-              containerId: container.containerId ?? null,
-              containerNumber: container.containerNumber ?? null,
-              size: container.size,
-            })),
+            create: containers,
           },
         },
         include: itemDetailsInclude,
@@ -293,10 +361,7 @@ export const terminalLoadingRepository = {
 
   async updateItem(
     itemId: string,
-    data: UpdateTerminalLoadingItemDto & {
-      shipmentNumber?: string;
-      containers?: Array<{ containerId?: string | null; containerNumber?: string | null; size: "FT20" | "FT40" }>;
-    },
+    data: UpdateTerminalLoadingItemDto & { shipmentNumber?: string },
   ) {
     return prisma.$transaction(async (tx) => {
       const existing = await tx.terminalLoadingItem.findUnique({
@@ -317,13 +382,14 @@ export const terminalLoadingRepository = {
       });
 
       if (data.containers !== undefined) {
+        // Resolve and validate all sizes before replacing the existing rows.
+        const containers = await resolveTerminalLoadingContainers(tx, data.containers);
+
         await tx.terminalLoadingContainer.deleteMany({ where: { terminalLoadingItemId: itemId } });
         await tx.terminalLoadingContainer.createMany({
-          data: data.containers.map((container) => ({
+          data: containers.map((container) => ({
             terminalLoadingItemId: itemId,
-            containerId: container.containerId ?? null,
-            containerNumber: container.containerNumber ?? null,
-            size: container.size,
+            ...container,
           })),
         });
       }
