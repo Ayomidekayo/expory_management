@@ -1,19 +1,14 @@
 import {
   CalendarDays,
-  CheckCircle2,
-  Clock3,
-  DoorOpen,
   MoreHorizontal,
   Pencil,
   Package,
   Trash2,
-  XCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import type {
   GateMovement,
-  GateMovementStatus,
   GateType,
 } from "../../api/gate-movement.api";
 
@@ -38,22 +33,6 @@ function formatDate(value?: string | null) {
 
 function gateLabel(gateType: GateType) {
   return gateType === "ECOWAS_GATE" ? "ECOWAS" : "Terminal";
-}
-
-function statusClasses(status: GateMovementStatus) {
-  switch (status) {
-    case "CROSSED": return "bg-emerald-50 text-emerald-700";
-    case "CLEARED": return "bg-blue-50 text-blue-700";
-    case "CANCELLED": return "bg-red-50 text-red-700";
-    default: return "bg-amber-50 text-amber-700";
-  }
-}
-
-function StatusIcon({ status }: { status: GateMovementStatus }) {
-  if (status === "CROSSED") return <DoorOpen size={13} />;
-  if (status === "CLEARED") return <CheckCircle2 size={13} />;
-  if (status === "CANCELLED") return <XCircle size={13} />;
-  return <Clock3 size={13} />;
 }
 
 function getItemCount(movement: GateMovement) {

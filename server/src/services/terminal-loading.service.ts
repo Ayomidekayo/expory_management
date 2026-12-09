@@ -210,6 +210,21 @@ class TerminalLoadingService {
       ? await this.normalizeContainers(data.containers, effectiveShipmentId)
       : undefined;
 
+    // Keep the ordinary editable fields separate from the shipment and
+    // container fields, which have already been normalized above.
+    const updateData: Omit<
+      UpdateTerminalLoadingItemDto,
+      "shipmentId" | "shipmentNumber" | "containers"
+    > = {
+      ...(data.frontPlateNumber !== undefined
+        ? { frontPlateNumber: data.frontPlateNumber }
+        : {}),
+      ...(data.backPlateNumber !== undefined
+        ? { backPlateNumber: data.backPlateNumber }
+        : {}),
+      ...(data.remarks !== undefined ? { remarks: data.remarks } : {}),
+    };
+
     return terminalLoadingRepository.updateItem(itemId, {
       ...updateData,
       ...(shipmentId !== undefined ? { shipmentId } : {}),
