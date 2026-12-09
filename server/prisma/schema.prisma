@@ -246,6 +246,7 @@ model Container {
   shipment                  Shipment                   @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
   documents                 Document[]
   transits                  Transit[]
+
   agentTransitItems         AgentTransitItem[]
   terminalLoadingContainers TerminalLoadingContainer[]
   gateMovementItems GateMovementItem[]

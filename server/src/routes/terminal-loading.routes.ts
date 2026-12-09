@@ -31,7 +31,8 @@ function requireTerminalLoadingPermission(permission: Permission): RequestHandle
 const canView = requireTerminalLoadingPermission(Permission.VIEW_TERMINAL_LOADINGS);
 const canCreate = requireTerminalLoadingPermission(Permission.CREATE_TERMINAL_LOADING);
 const canEdit = requireTerminalLoadingPermission(Permission.EDIT_TERMINAL_LOADING);
-const canDelete = requireTerminalLoadingPermission(Permission.DELETE_TERMINAL_LOADING);
+const canDelete = requireTerminalLoadingPermission(Permission.  DELETE_TERMINAL_LOADING_ITEM
+);
 const canManageItems = requireTerminalLoadingPermission(Permission.MANAGE_TERMINAL_LOADING_ITEMS);
 const canChangeStatus = requireTerminalLoadingPermission(Permission.CHANGE_TERMINAL_LOADING_ITEM_STATUS);
 const canClose = requireTerminalLoadingPermission(Permission.CLOSE_TERMINAL_LOADING);
