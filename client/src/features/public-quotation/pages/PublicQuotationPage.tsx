@@ -225,7 +225,9 @@ export function PublicQuotationPage({ onRequireLogin }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthStore();
-  const isSignedInExporter = normalizeRole(user?.role) === "EXPORTER";
+  const currentRole = normalizeRole(user?.role);
+  const isSignedInExporter = currentRole === "EXPORTER";
+  const isSignedInAgent = currentRole === "AGENT";
   const [mode, setMode] = useState<QuoteMode>("AIR");
   const [direction, setDirection] = useState<QuoteDirection>("IMPORT");
   const [rateCardId, setRateCardId] = useState("");
@@ -729,10 +731,11 @@ async function requestHelp() {
       </Link>
 
       <Link
-        to={isSignedInExporter ? "/exporter/quotations" : "/agent/login"}
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
+        to={isSignedInAgent ? "/agent-transits" : "/agent/login"}
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
+        aria-label={isSignedInAgent ? "Open agent dashboard" : "Open agent login or registration"}
       >
-        {isSignedInExporter ? "My Quotations" : "Agent Sign In"}
+        {isSignedInAgent ? "Agent Dashboard" : "Agent Login / Sign Up"}
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </div>
