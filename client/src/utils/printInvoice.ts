@@ -367,8 +367,52 @@ export function printInvoice(
   =========================================================
   */
 
-  const items =
-    data.items ?? [];
+// =========================================================
+// SORT INVOICE ITEMS BY ITEM DATE
+// Oldest date first, matching the website.
+// =========================================================
+
+const getItemDateSortValue = (
+  value: string | Date | null | undefined,
+): number => {
+  if (!value) return Number.POSITIVE_INFINITY;
+
+  // Safely handle ISO date strings without timezone shifts.
+  if (typeof value === "string") {
+    const match = value.match(
+      /^(\d{4})-(\d{2})-(\d{2})/,
+    );
+
+    if (match) {
+      const [, year, month, day] = match;
+
+      return Date.UTC(
+        Number(year),
+        Number(month) - 1,
+        Number(day),
+      );
+    }
+  }
+
+  const date =
+    value instanceof Date ? value : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  return Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  );
+};
+
+const items = [...(data.items ?? [])].sort(
+  (a, b) =>
+    getItemDateSortValue(a.itemDate) -
+    getItemDateSortValue(b.itemDate),
+);
 
   const payments =
     invoicePayments ?? data.payments ?? [];

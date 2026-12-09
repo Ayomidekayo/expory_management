@@ -385,5 +385,16 @@
   "Passwords do not match.": "Les mots de passe ne correspondent pas.",
   "Enter your password.": "Saisissez votre mot de passe.",
   "Add transit item": "Ajouter un article de transit",
-  "Item {{index}}: {{number}}": "Article {{index}} : {{number}}"
+  "Item {{index}}: {{number}}": "Article {{index}} : {{number}}",
+  "E-number": "Numéro E",
+  "Browse files": "Parcourir les fichiers",
+  "No file chosen": "Aucun fichier sélectionné",
+  "Enter a valid {{field}} greater than zero.": "Saisissez une valeur valide pour « {{field}} » supérieure à zéro.",
+  "Owner, agent and transit date details.": "Informations sur le propriétaire, l’agent et la date de transit.",
+  "Item added date": "Date d’ajout de l’article",
+  "Requested goods description": "Description des marchandises demandée",
+  "Add additional information about the goods": "Ajoutez des informations complémentaires sur les marchandises",
+  "Current: {{value}}": "Actuel : {{value}}",
+  "Supporting documents attached to this item.": "Pièces justificatives jointes à cet article.",
+  "Supporting documents attached to this transit record.": "Pièces justificatives jointes à ce dossier de transit."
 }
