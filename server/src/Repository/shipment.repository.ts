@@ -631,9 +631,9 @@ class ShipmentRepository {
     ===========================================
 
     Every container belonging to shipment.
-
-    Each container includes its gate
-    movements.
+    Gate Movement is now a parent record, while
+    each container is related to its individual
+    GateMovementItem entries.
     ===========================================
     */
 
@@ -646,14 +646,27 @@ class ShipmentRepository {
       include: {
         /*
         =====================================
-        GATE MOVEMENTS
+        GATE MOVEMENT ITEMS
         =====================================
         */
 
-        gateMovements: {
+        gateMovementItems: {
           orderBy: {
             createdAt:
               Prisma.SortOrder.desc,
+          },
+          include: {
+            gateMovement: {
+              select: {
+                id: true,
+                clientId: true,
+                clientName: true,
+                gateDate: true,
+                notes: true,
+                createdAt: true,
+                updatedAt: true,
+              },
+            },
           },
         },
 
@@ -682,7 +695,7 @@ class ShipmentRepository {
           select: {
             documents: true,
             transits: true,
-            gateMovements: true,
+            gateMovementItems: true,
           },
         },
       },
