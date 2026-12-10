@@ -698,49 +698,59 @@ async function requestHelp() {
 
   return (
     <main data-form-autofill="disabled" className="min-h-screen overflow-x-hidden bg-emerald-50/40 text-slate-900">
-     <header className="border-b border-emerald-100 bg-white">
-  <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-700 text-white shadow-sm">
-      <PackageCheck size={21} aria-hidden="true" />
-    </span>
+      <header className="border-b border-emerald-100 bg-white">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-3 px-3 py-3 sm:px-5 sm:py-4 lg:flex lg:items-center lg:gap-4 lg:px-8">
+          {/* Brand stays on its own row on phones so it never competes with the auth actions. */}
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-700 text-white shadow-sm">
+              <PackageCheck size={21} aria-hidden="true" />
+            </span>
 
-    <div className="min-w-0">
-      <p className="text-sm font-extrabold tracking-tight text-emerald-950">
-        Freight Quotations
-      </p>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-extrabold tracking-tight text-emerald-950 sm:text-base">
+                Freight Quotations
+              </p>
+              <p className="text-xs leading-5 text-slate-500">
+                Clear pricing. Confident shipping.
+              </p>
+            </div>
 
-      <p className="text-xs text-slate-500">
-        Clear pricing. Confident shipping.
-      </p>
-    </div>
+            <span className="hidden shrink-0 items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 lg:inline-flex">
+              <LockKeyhole size={14} aria-hidden="true" />
+              {isSignedInExporter
+                ? "Exporter account active"
+                : "Calculate before signing in"}
+            </span>
+          </div>
 
-    <div className="ml-auto flex shrink-0 items-center gap-2">
-      <span className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 sm:flex">
-        <LockKeyhole size={14} aria-hidden="true" />
-        {isSignedInExporter
-          ? "Exporter account active"
-          : "Calculate before signing in"}
-      </span>
+          {/* Two equal-width actions on small screens; inline actions on desktop. */}
+          <nav
+            aria-label="Account access"
+            className="grid min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:ml-auto lg:flex lg:shrink-0 lg:items-center"
+          >
+            <Link
+              to={isSignedInExporter ? "/exporter/quotations" : "/exporter/login"}
+              className="inline-flex min-h-12 min-w-0 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-2.5 py-2.5 text-center text-[11px] font-bold leading-tight text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 sm:px-3 sm:text-xs lg:min-h-10 lg:w-auto lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm lg:whitespace-nowrap"
+            >
+              <span className="min-w-0 break-words">
+                {isSignedInExporter ? "My Quotations" : "Exporter Sign In"}
+              </span>
+              <ArrowRight size={16} className="hidden shrink-0 lg:block" aria-hidden="true" />
+            </Link>
 
-      <Link
-        to={isSignedInExporter ? "/exporter/quotations" : "/exporter/login"}
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
-      >
-        {isSignedInExporter ? "My Quotations" : "Exporter Sign In"}
-        <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-
-      <Link
-        to={isSignedInAgent ? "/agent-transits" : "/agent/login"}
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
-        aria-label={isSignedInAgent ? "Open agent dashboard" : "Open agent login or registration"}
-      >
-        {isSignedInAgent ? "Agent Dashboard" : "Agent Login / Sign Up"}
-        <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-    </div>
-  </div>
-</header>
+            <Link
+              to={isSignedInAgent ? "/agent-transits" : "/agent/login"}
+              className="inline-flex min-h-12 min-w-0 w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-white px-2.5 py-2.5 text-center text-[11px] font-bold leading-tight text-emerald-800 shadow-sm transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 sm:px-3 sm:text-xs lg:min-h-10 lg:w-auto lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm lg:whitespace-nowrap"
+              aria-label={isSignedInAgent ? "Open agent dashboard" : "Open agent login or registration"}
+            >
+              <span className="min-w-0 break-words">
+                {isSignedInAgent ? "Agent Dashboard" : "Agent Login / Sign Up"}
+              </span>
+              <ArrowRight size={16} className="hidden shrink-0 lg:block" aria-hidden="true" />
+            </Link>
+          </nav>
+        </div>
+      </header>
       <section className="bg-gradient-to-br from-emerald-950 via-emerald-800 to-green-700 text-white">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
           <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold tracking-wide text-emerald-50">
