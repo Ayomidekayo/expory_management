@@ -142,12 +142,12 @@ export const sidebarItems: SidebarItem[] = [
     permission: "VIEW_AGENT_TRANSITS",
     section: "Documentation",
   },
-//   {
-//   title: "Terminal Loading",
-//   path: "/terminal-loadings",
-//   icon: Truck,
-//   permission: "VIEW_TERMINAL_LOADINGS",
-// },
+  {
+  title: "Terminal Loading",
+  path: "/terminal-loadings",
+  icon: Truck,
+  permission: "VIEW_TERMINAL_LOADINGS",
+},
 
   // =========================
   // DOCUMENTATION
